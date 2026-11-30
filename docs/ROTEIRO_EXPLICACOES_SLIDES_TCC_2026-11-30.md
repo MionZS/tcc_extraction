@@ -1,72 +1,67 @@
-# Roteiro de Explicações para os Slides e Tabelas (Defesa TCC)
+# Roteiro de Explicações para os 20 Slides e Tabelas (Defesa TCC)
 
-Este documento acompanha `docs/APRESENTACAO_BANCA_TCC_2026-11-30.md`. Como os slides exibem apenas tabelas e pontos visuais enxutos, use este roteiro para **explicar cada tabela, número e decisão técnica** oralmente à banca.
-
----
-
-## Slides 1 e 2 — Abertura e Problema
-- **Fala-chave:** *"O problema em AMI de baixa frequência não é só achar um número raro — é distinguir se uma queda de consumo veio de perda não técnica, de rotina do cliente, de troca de medidor ou de falha de comunicação."*
-- Deixe claro desde o início: **não há rótulos de OS/TOI neste estudo**; o foco é detecção, localização temporal/topológica e priorização auditável sob capacidade limitada.
+Este arquivo acompanha `docs/APRESENTACAO_BANCA_TCC_2026-11-30.md` (1 para 1). Como os slides mostram apenas tópicos, tabelas e gráficos limpos, use este roteiro para **explicar cada número, denominador e decisão técnica** à banca.
 
 ---
 
-## Slides 3, 4 e 5 — Histórico e Dificuldades ("Como era antes e por que mudamos")
-- **Por que dedicar 3 slides a isso?** Mostra maturidade de engenharia: a arquitetura `v2` não nasceu no papel, ela foi forçada por falhas reais descobertas ao auditar os dados da distribuidora.
-- **Pontos para destacar oralmente:**
-  1. **`1 UC = 1 NIO` falhava:** 1.288 UCs tiveram mais de um medidor; sem vigência temporal e normalização de zeros à esquerda, a troca criava degrau falso.
-  2. **Cadência 5 vs. 10 min:** na UC `685***20`, dividir 6 leituras/hora por 12 slots de 5 min dava 50% constante. Inferir `1440 / Δt` corrigiu para 99,49% na janela de 30 dias.
-  3. **Madrugada e fases inexistentes:** medir desequilíbrio de corrente com carga $< 1{,}0\ \mathrm{A}$ ou fase desligada gerava ruído. Solução: exigir $\ge 2$ fases ativas ($\max I > 0{,}1\ \mathrm{A}$), $\bar{I} \ge 1{,}0\ \mathrm{A}$ e resumir por $P_{90}$.
-  4. **Silêncios de 15 dias:** na `v1`, a média de cobertura era calculada só nos dias presentes (~99%), deixando vazar 31% dos blocos de 15 dias sem sinal. Na `v2`, exigir $\ge 18$ dias confiáveis zerou esse vazamento.
-  5. **`batch_minmax` vs. $P_{01}$--$P_{99}$ congelado:** retirar 1% de outliers deslocava o escore em até `0,2291` no `batch_minmax`, contra `0,000000` na escala congelada.
-  6. **Bônus $+0{,}15$ e alarmes:** na `v1`, `IMBALANCE_MAX` pegava corrente (`46,73%` da coorte!) e o código buscava `alarm_events.parquet` único em vez das partições. A `v2` corrigiu ambos.
+## Slides 1 a 3 — Abertura, Contexto e Problema
+- **Slide 1–2:** Apresente o tema e já delimite o escopo: **avaliação retrospectiva e controlada sobre dados reais, sem OS/TOI de campo**.
+- **Slide 3:** *"Uma queda de consumo em AMI não significa fraude. O desafio é localizar o desvio no tempo, separar falta de telemetria e eventos de rede de desvios individuais, e entregar uma fila auditável para capacidade limitada."*
 
 ---
 
-## Slide 6 — Arquitetura Multivisão (`v2`)
-- **Mensagem central:** *"Cada especialista responde a uma pergunta diferente em seu próprio subespaço."*
-- Reforce o **firewall de subespaço**: variáveis de rádio, cobertura e latência ficam em $S_{\text{comm}}$ e nunca entram em $S_{\text{elec}}$.
+## Slides 4 a 7 — Histórico e Dificuldades ("Como era antes e por que mudamos")
+- **Slide 4 (`v0`/`v1` inicial):** Explique que o projeto começou com um pipeline clássico (`1 UC = 1 NIO`, 4 detectores com `batch_minmax`, vetor único, média simples de cobertura).
+- **Slide 5 (Identidade e Cadência):**
+  - *Troca de medidores:* 1.288 UCs tinham mais de um medidor; CIS e MDM divergiam em zeros à esquerda. Sem vigência temporal, a troca criava degrau falso.
+  - *Cadência:* na UC `685***20`, dividir 6 leituras/h (10 min) por 12 slots (5 min) dava 50% constante.
+- **Slide 6 (Física e Telemetria):**
+  - *Madrugada:* correntes $< 1{,}0\ \mathrm{A}$ e fases inexistentes geravam desequilíbrio falso.
+  - *Silêncios de 15 dias:* na `v1`, a cobertura média era calculada só nos dias presentes (~99%), deixando vazar 31% dos apagões de 15 dias para o modelo elétrico.
+- **Slide 7 (Modelagem e Escala):**
+  - *Batch drift:* `MinMaxScaler` por lote deslocava escores em até `0,2291` ao tirar 1% de outliers.
+  - *Bônus $+0{,}15$:* na `v1`, `IMBALANCE_MAX` incluía corrente (`46,73%` da coorte = 30.694 UCs) em vez de apenas tensão/reversão (`0,19%`).
+  - *Alarmes:* o código buscava `alarm_events.parquet` único em vez das partições.
 
 ---
 
-## Slide 7 — Tabela de Reconciliação de Populações
-- **Explicação dos denominadores (para evitar qualquer dúvida da banca):**
-  - `69.895` é o cadastro histórico total; `66.099` é o consolidado exploratório inicial (20/11); `65.686` e `65.640` são as coortes OOT reais em 19/11 e 25/11.
-  - O treino usou apenas `189.341` amostras limpas até `31/10/2026` — **zero vazamento** de novembro.
-  - A **Base B** tem `N = 800` casos derivados de 100 séries reais estratificadas (400 perturbações elétricas positivas, 200 lacunas de comunicação, 100 rotações de rotina de 4h e 100 controles limpos), avaliados sob orçamento fixo $K = 400$.
+## Slides 8 a 10 — Soluções, Arquitetura `v2` e Plataforma
+- **Slide 8 (Engenharia):** Destaque as correções físicas ($\max I > 0{,}1\ \mathrm{A}$, $\bar{I} \ge 1{,}0\ \mathrm{A}$, $P_{90}$, $< 50\ \mathrm{V}$, $1440/\Delta t$) e operacionais (Polars *sinking*, `QueuePool(5)` no Oracle, SHA-256).
+- **Slide 9 (Arquitetura `v2`):** *"Cada especialista responde a uma pergunta em seu próprio subespaço."* Enfatize o firewall de subespaço (rádio/cobertura fora de $S_{\text{elec}}$).
+- **Slide 10 (TUI e Cockpit):** TUI Rich executa e audita; Cockpit Web (protótipo) filtra a carteira e mostra o Raio-X da UC.
 
 ---
 
-## Slide 8 — Tabela de Gating Congelado (P0) e Correlações
+## Slide 11 — Tabela de Reconciliação de Populações
+- **Explicação dos denominadores:**
+  - `69.895` (cadastro histórico), `66.099` (exploratório 20/11), `65.686` e `65.640` (OOT reais 19/11 e 25/11).
+  - Treino congelado até `31/10/2026` (`189.341` amostras limpas) — **zero vazamento**.
+  - **Base B:** $N = 800$ casos de 100 séries reais estratificadas (400 perturbações elétricas positivas, 200 lacunas de comunicação, 100 rotações de 4h, 100 controles limpos), orçamento $K = 400$.
+
+---
+
+## Slides 12 e 13 — Auditoria P0 (Gating, Correlações e Pesos)
+- **Slide 12 (Gating Congelado):** Com modelo e limiar congelados ($\tau = 0{,}5131$), os brutos ficam constantes em `6.916`. A 70%, ficam `6.038` retidos vs. `6.037` na fila OOT: a diferença de 1 unidade é a UC `109****40` (`0,5131` no Parquet, mas roteada para `MUDANCA_CLASSE_COMPORTAMENTAL` com `IS_CANDIDATO_VISTORIA = False`).
+- **Slide 13 (Correlações e Pesos):** Zero correlações negativas; bloco global $\rho \in [0{,}78;\,0{,}96]$; LOF ($\rho=0{,}46$) e PCA ($\rho=0{,}41$) trazem diversidade. Pesos $\pm 20\%$ mantêm Jaccard $\ge 0{,}9724$. Escala $P_{01}$--$P_{99}$ tem deslocamento `0,000000`.
+
+---
+
+## Slides 14 a 16 — Base A, Base B e Ablação V0–V5
+- **Slide 14 (Base A):** Na coorte real ($K=2.000$), o gate zera vazamento de quarentenas (`138` $\to$ `0`). O MoE sem vazamento (16 alimentadores) gera `282` trocas no Top-2.000.
+- **Slide 15 (Base B):** Foco na complementaridade: CUSUM localiza quedas de $-50\%$ com erro mediano de `0,0` dia; $S_{\text{behavior}}$ pega rotações de $+4\ \mathrm{h}$ (`52%` vs `32%`); filtro espacial reclassifica `16/16` eventos coletivos.
+- **Slide 16 (Tabela de Ablação):** O F1 controlado na Base B sobe de `68,25%` (V0) para `76,00%` (V5) com o maior salto vindo do CUSUM (V4), enquanto o tempo total OOT fica em `36,12 s`.
+
+---
+
+## Slide 17 — Validação Multi-Corte (`v1` vs. `v2`: 19/11 $\to$ 25/11)
 - **Explicação da Tabela:**
-  - Com modelo e limiar estritamente congelados ($\tau = 0{,}5131$), o número total de UCs acima do limiar é **rigorosamente constante (`6.916`)**. O filtro de cobertura apenas particiona quem fica retido (`6.038` a 70%) e quem vai para quarentena (`878`).
-  - **Por que `6.038` aqui e `6.037` na fila OOT?** Uma única UC (`109****40`) teve escore serializado `0,5131` ($\ge 0{,}513072$), mas na árvore operacional recebeu `MUDANCA_CLASSE_COMPORTAMENTAL` com `IS_CANDIDATO_VISTORIA = False`.
-- **Explicação do gráfico de correlação (`fig_p0_02`):**
-  - Todas as correlações são **positivas** (zero inversões). IF, ECOD, COPOD e HBOS formam um bloco coeso ($\rho \in [0{,}78;\,0{,}96]$), enquanto LOF ($\rho = 0{,}46$) e PCA ($\rho = 0{,}41$) trazem diversidade real (densidade local e quebra de correlação linear).
+  - `v2` reduz bônus físico de `46,73%` para `0,19%` (`124` UCs) preservando `92,4%` do Top-2.000.
+  - Leitura particionada ativa $S_{\text{tamper}} \ge 0{,}70$ em `1.377` UCs (`534` em interseção + `843` exclusivas por alarmes físicos), resultando em `4.298` (19/11) e `4.300` (25/11) candidatas.
+  - Retenção em +6 dias: **89,85%** (`v1` Top-2k), **88,00%** (`v2` Top-2k) e **91,51%** na carteira completa `v2` (`3.933/4.298`, Jaccard `0,8431`).
 
 ---
 
-## Slide 9 — Tabela de Ablação (Base A e Base B)
-- **Explicação da Tabela:**
-  - **Base A ($K = 2.000$ na coorte real):** sem gate, V0 e V1 vazam `138` e `257` UCs em quarentena para o Top-2.000; o gate zera esse vazamento (`0`). A integração multivisão (V5) sobe de `134` para `198` UCs com queda sustentada no CUSUM.
-  - **Base B ($K = 400$ nas perturbações):** o F1 controlado sobe de `68,25%` (V0) para `76,00%` (V5), com o maior salto vindo do CUSUM (V4). O módulo 24h captura rotações de $+4\ \mathrm{h}$ invisíveis ao total diário, e o filtro espacial isola `16/16` eventos coletivos de rede.
-
----
-
-## Slide 10 — Tabela `v1` vs. `v2` (19/11 $\to$ 25/11)
-- **Explicação da Tabela:**
-  - Ao corrigir o bônus físico na `v2`, as ativações caem de `46,73%` para `0,19%` (`124` UCs), mas **92,4% do Top-2.000** de 19/11 é preservado.
-  - A leitura particionada ativa $S_{\text{tamper}} \ge 0{,}70$ em `1.377` UCs (19/11) — `534` em interseção com anomalia elétrica e `843` exclusivamente por alarmes físicos — levando a fila final a `4.298` (19/11) e `4.300` (25/11).
-  - Entre 19/11 e 25/11, a retenção foi de **89,85%** (`v1` Top-2k), **88,00%** (`v2` Top-2k) e **91,51%** na carteira completa `v2` (`3.933/4.298`, Jaccard `0,8431`).
-
----
-
-## Slide 11 — Estudos de Caso Reais
-- **UC `908***00`:** queda persistente de FA ($-68{,}3\%$) + injeção reversa (RA) mantida até 25/11. *Ressalva física:* sem balanço a montante, a telemetria não distingue sozinha GD solar de inversão de TC/polaridade; por isso vai para inspeção como hipótese.
-- **UC `291***96`:** registrador `RA_TOTAL` avançou após data de retirada cadastrada e silenciou em 06/11 $\to$ quarentena de comunicação + auditoria cadastral.
-- **UC `685***20`:** resolveu o aparente erro de 50% de cobertura (cadência nativa de 10 min = 99,49%) e manteve consumo elevado até 25/11.
-
----
-
-## Slide 12 — Respostas Rápidas para Perguntas Prováveis da Banca
-- **"Houve *overfitting*?"** Não supervisionado, sem rótulos de fraude, treino estritamente congelado até 31/10, Jaccard $\ge 0{,}972$ sob $\pm 20\%$ nos pesos e retenção $\ge 88\%$ em +6 dias reais. O único limite é que a janela cobre 117 dias (ago–nov) e os pesos/limiares exigem calibração em piloto.
-- **"Qual o próximo passo?"** Piloto prospectivo aleatorizado (Cap. 12, $K=2.000$, reserva $K_{\text{novo}}=800$) para medir *yield*, antecipação $\Delta t$ e EMV líquido com OS/TOI reais.
+## Slides 18 a 20 — Casos Reais, Piloto e Conclusões
+- **Slide 18 (Casos Reais):** `908***00` (GD não cadastrada; ressalva de que sem balanço a montante não se descarta inversão de TC), `291***96` (registrador pós-retirada + quarentena), `685***20` (cadência 10 min reconciliada).
+- **Slide 19 (Piloto Cap. 12):** Cenário futuro com $K=2.000$/mês ($K_{\text{novo}}=800$), sorteio aleatorizado por bloco para medir *yield*, antecipação $\Delta t$ e EMV líquido com OS/TOI reais.
+- **Slide 20 (Conclusões & Overfitting):** Se perguntarem de *overfitting*: modelo não supervisionado, sem rótulos, treino congelado até 31/10, Jaccard $\ge 0{,}972$ sob $\pm 20\%$ nos pesos e retenção $\ge 88\%$ em +6 dias reais.

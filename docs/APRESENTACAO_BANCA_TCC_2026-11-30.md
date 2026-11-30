@@ -1,6 +1,6 @@
-# Apresentação para Banca — TCC Engenharia Elétrica (UFPR)
+# Apresentação para Banca — TCC Engenharia Elétrica (UFPR) — 20 Slides
 
-> **Regra de uso:** estes slides são **apoio visual**. Tabelas e gráficos são exibidos sem parágrafos explicativos no slide; toda a fala e leitura numérica estão em `docs/ROTEIRO_EXPLICACOES_SLIDES_TCC_2026-11-30.md`.
+> **Regra de uso:** estes **20 slides** são apoio visual enxuto para ~18–20 min de apresentação. Tabelas e gráficos são exibidos **sem parágrafos explicativos** no slide; toda a fala e leitura numérica estão em `docs/ROTEIRO_EXPLICACOES_SLIDES_TCC_2026-11-30.md`.
 
 ---
 
@@ -8,70 +8,97 @@
 **Análise de Padrões para Localização de Anomalias em Redes de Distribuição com Abordagens de Aprendizado de Máquina**
 - **Autor:** Matheus Mion Chollet
 - **Orientador:** Prof. Dr. Leandro dos Santos Coelho
-- **Curso:** Engenharia Elétrica — UFPR | **Data:** 04/12/2026
+- **Curso:** Engenharia Elétrica — UFPR | **Defesa:** 04/12/2026
 
 ---
 
-## Slide 2 — Contexto e Problema
-- Expansão AMI: curvas de 5–15 min, tensão/corrente, registradores e alarmes.
+## Slide 2 — Contexto: Medição Inteligente (AMI) e PNT
+- Transição do faturamento mensal para telemetria de **5–15 min** (energia, tensão, corrente, registradores, alarmes).
+- **Oportunidade:** localizar desvios no tempo e no alimentador.
+- **Limite do estudo:** avaliação **retrospectiva e controlada** sobre dados AMI reais, **sem rótulos de OS/TOI** em campo.
+
+---
+
+## Slide 3 — Problema de Pesquisa e Restrição Operacional
 - **Dilema:** queda de consumo $\neq$ fraude.
-  - Pode ser rotina, troca de medidor, falta de telemetria, evento de rede ou PNT.
-- **Restrição operacional:** apenas uma fração das UCs pode ir a campo ($K$ limitado).
-- **Pergunta:** *Como localizar e caracterizar padrões compatíveis com PNT em dados AMI de baixa frequência combinando consumo, física, comunicação e contexto?*
+  - Pode ser mudança de rotina, troca de medidor, perda de pacotes, evento de rede ou PNT.
+- **Restrição:** equipe de campo inspeciona apenas uma fração das UCs ($K$ limitado).
+- **Pergunta:** *Como detectar, localizar e caracterizar padrões compatíveis com PNT em dados AMI de baixa frequência combinando consumo, física, comunicação e contexto?*
 
 ---
 
-## Slide 3 — Histórico: Como Era Antes (`v0` / `v1` inicial)
+## Slide 4 — Histórico: Como Era Antes (`v0` / `v1` Inicial)
 - Premissa implícita: `1 UC = 1 NIO = 1 série`.
-- Comitê inicial de **4 detectores** com normalização min–max **por lote**.
 - Vetor único misturando atributos elétricos e lacunas de comunicação.
+- Comitê inicial de **4 detectores** com normalização min–max **por lote** (`batch_minmax`).
 - Cobertura medida apenas pela **média dos dias presentes**.
-- Regra física de desequilíbrio incluindo corrente (`IMBALANCE_MAX`) e leitura de arquivo único de alarmes.
+- Regra física incluindo corrente (`IMBALANCE_MAX`) e leitura de arquivo único de alarmes.
 
 ---
 
-## Slide 4 — Dificuldades Reais Encontradas (1/2): Dados e Física
-1. **Troca de medidores e zeros à esquerda:** CIS e MDM divergiam no NIO; junção estática criava quebras falsas de consumo.
-2. **Cadência heterogênea (5 vs. 10 min):** grade fixa de 5 min fazia medidor saudável de 10 min parecer com **50% de cobertura** (ex.: UC `685***20`).
-3. **Desequilíbrio espúrio na madrugada:** correntes de *standby* ($< 1{,}0\ \mathrm{A}$) e fases inexistentes geravam falsos alarmes.
-4. **Silêncios prolongados:** medidor mudo por **15 dias seguidos** mantinha ~99% de cobertura nos 15 dias presentes e vazava para o modelo elétrico (**31,0%** na Base B).
+## Slide 5 — Dificuldades Reais (1/3): Identidade e Cadência
+1. **Troca de medidores e zeros à esquerda:**
+   - CIS e MDM divergiam no NIO (8 vs. 10 dígitos); junção estática criava quebras falsas de consumo.
+2. **Cadência heterogênea (5 vs. 10 vs. 15 min):**
+   - Grade fixa de 5 min fazia medidor saudável de 10 min parecer com **50% de cobertura** (ex.: UC `685***20`).
 
 ---
 
-## Slide 5 — Dificuldades Reais Encontradas (2/2): Modelagem e Escala
+## Slide 6 — Dificuldades Reais (2/3): Física e Telemetria
+3. **Desequilíbrio espúrio na madrugada:**
+   - Correntes de *standby* ($< 1{,}0\ \mathrm{A}$) e fases fisicamente inexistentes geravam falsos alarmes.
+4. **Silêncios prolongados:**
+   - Medidor mudo por **15 dias seguidos** mantinha ~99% de cobertura nos 15 dias presentes e vazava para o domínio elétrico (**31,0%** na Base B).
+
+---
+
+## Slide 7 — Dificuldades Reais (3/3): Modelagem e Escala
 5. **Deriva de escala (*batch drift*):** `MinMaxScaler` por lote deslocava escores em até **0,2291** ao remover 1% de outliers.
-6. **Gatilho excessivo do bônus físico:** filtro `IMBALANCE_MAX` ativava $+0{,}15$ em **46,73%** da coorte (30.694 UCs) em vez de apenas **0,19%**.
-7. **Alarmes invisíveis:** rotina buscava arquivo monolítico inexistente em vez das partições (`> 1,7 milhão` de eventos reais).
-8. **Ausência de rótulos OS/TOI:** impossível treinar supervisionado ou medir *yield* real em campo.
+6. **Gatilho excessivo do bônus físico:** `IMBALANCE_MAX` ativava $+0{,}15$ em **46,73%** da coorte (30.694 UCs) em vez de **0,19%**.
+7. **Alarmes invisíveis:** rotina buscava arquivo único inexistente em vez das partições (`> 1,7 milhão` de eventos reais).
 
 ---
 
-## Slide 6 — Arquitetura Multivisão (`v2` Saneada)
-- **Camada 1 — Dados & Qualidade:** vínculo `UC--NIO` por vigência, cadência nativa, saneamento $\bar{I} \ge 1{,}0\ \mathrm{A}$ ($P_{90}$), gate duplo ($\ge 70\%$ **e** $\ge 18$ dias confiáveis) $\to S_{\text{comm}}$.
+## Slide 8 — Engenharia de Dados: Soluções Implementadas
+- **Vínculo `UC--NIO` por vigência** + normalização canônica de seriais.
+- **Saneamento físico:** fases ativas ($\max I > 0{,}1\ \mathrm{A}$), carga mínima ($\bar{I} \ge 1{,}0\ \mathrm{A}$), resumo por $P_{90}$ e descarte $< 50\ \mathrm{V}$.
+- **Cadência nativa dinâmica:** denominador $1440 / \Delta t$ por equipamento.
+- **Processamento colunar em Polars (*sinking*):** partições diárias recuperáveis, `QueuePool(5)` no Oracle e manifesto SHA-256.
+
+---
+
+## Slide 9 — Arquitetura Multivisão (`v2` Saneada)
+- **Camada 1 — Qualidade & Gate Duplo:** cobertura $\ge 70\%$ **e** $\ge 18$ dias confiáveis ($S_{\text{comm}}$).
 - **Camada 2 — Especialistas Isolados:**
-  - $S_{\text{elec}}$ (6 detectores: IF, LOF, ECOD, COPOD, HBOS, PCA; $P_{01}$--$P_{99}$ congelado)
-  - CPD / CUSUM (quebras longitudinais $t^*$)
-  - $S_{\text{behavior}}$ (PCA + K-Means em curvas de 24h)
-  - $S_{\text{tamper}}$ (alarmes particionados)
+  - **Firewall de subespaço:** variáveis de rádio/cobertura proibidas em $S_{\text{elec}}$.
+  - $S_{\text{elec}}$ (6 detectores: IF, LOF, ECOD, COPOD, HBOS, PCA; $P_{01}$--$P_{99}$ congelado).
+  - **CPD / CUSUM** (quebras longitudinais $t^*$) + **$S_{\text{behavior}}$** (PCA + K-Means 24h) + **$S_{\text{tamper}}$** (alarmes particionados).
 - **Camada 3 — Contexto & Rede:** regras PRODIST Módulo 8 + MoE por alimentador + filtro coletivo ($\ge 60\%$ do trafo).
 
 ---
 
-## Slide 7 — Reconciliação de Populações e Cortes
+## Slide 10 — Plataforma Operacional: TUI e Cockpit Web
+*(Inserir captura da TUI Rich / fluxo de treinamento)*
+- **TUI (Rich + `uv`):** extração incremental, calendário de continuidade, auditoria de saúde, treino versionado e comparação de modelos.
+- **Cockpit Web (protótipo):** visão de carteira por alimentador/categoria + Raio-X temporal por UC.
+
+---
+
+## Slide 11 — Base de Dados e Reconciliação de Populações
 
 | Recorte / Execução | Período / Corte | Unidade ($N$) | Seleção Principal |
 |---|---|---:|---|
 | Cadastro histórico | 01/08--19/11/2026 | 69.895 UCs | 72.661 NIOs; 23 alimentadores |
 | Consolidado exploratório | 4 cortes (ref. 20/11) | 66.099 UCs | 62.766 $\ge 70\%$ / 3.333 $< 70\%$ |
-| Treino congelado (OOT) | 31/08, 30/09, 31/10 | 189.341 amostras | Fit exclusivo pré-novembro ($\tau=0{,}5131$) |
+| Treino congelado (OOT) | 31/08, 30/09, 31/10 | 189.341 amostras | Fit pré-novembro ($\tau=0{,}5131$) |
 | Inferência OOT `v1` (Base A) | 19/11/2026 | 65.686 UCs | 62.857 elegíveis; 6.037 candidatas |
 | Variante `v2` saneada | 19/11 e 25/11/2026 | 65.686 / 65.640 | 4.298 (19/11) / 4.300 (25/11) na fila |
 | Perturbações (Base B) | Cópias em memória | 100 séries ($N=800$) | 23 cenários; orçamento $K=400$ |
 
 ---
 
-## Slide 8 — Auditoria P0: Sensibilidade e Correlações
-*(Inserir lado a lado: `fig_p0_04_sensibilidade_gating_congelado.pdf` e `fig_p0_02_correlacao_detectores_revisada.pdf`)*
+## Slide 12 — Auditoria P0: Sensibilidade do Gating Congelado
+*(Inserir `fig_p0_04_sensibilidade_gating_congelado.pdf`)*
 
 | Limiar de Cobertura | Elegíveis | Quarentena | Brutos ($\ge \tau$) | Retidos | Interceptados |
 |---:|---:|---:|---:|---:|---:|
@@ -82,7 +109,32 @@
 
 ---
 
-## Slide 9 — Ablação Sob Orçamento Fixo (Base A e Base B)
+## Slide 13 — Auditoria P0: Correlações e Sensibilidade de Pesos
+*(Inserir lado a lado: `fig_p0_02_correlacao_detectores_revisada.pdf` e `fig_p0_05_sensibilidade_pesos.pdf`)*
+- **Spearman (62.857 elegíveis):** zero correlações negativas; bloco global $\rho \in [0{,}78;\,0{,}96]$; LOF ($\rho=0{,}46$) e PCA ($\rho=0{,}41$).
+- **Pesos ($\pm 20\%$):** Jaccard Top-2.000 entre `0,9724` e `0,9940` ($\rho > 0{,}9994$).
+- **Escala congelada ($P_{01}$--$P_{99}$):** deslocamento `0,000000` sob remoção de 1% de outliers (vs. `0,2291` no `batch_minmax`).
+
+---
+
+## Slide 14 — Base A: Avaliação Integrada na Coorte Real (65.686 UCs)
+*(Inserir `fig_p1_15_comparacao_global_vs_contextual_moe.pdf`)*
+- **CPD / CUSUM:** 63.719 UCs avaliadas em 8,96 s $\to$ 8.801 quebras (2.758 quedas $\ge 30\%$).
+- **MoE sem vazamento (16 alimentadores, 58.820 UCs):** $\rho = 0{,}9670$ vs. global, **282 trocas** no Top-2.000 (Jaccard `0,7528`).
+- **Orçamento $K = 2.000$:** vazamento de quarentenas cai de `138` (V0) e `257` (V1) para **`0`** (V2–V5).
+
+---
+
+## Slide 15 — Base B: Perturbações Controladas sobre 100 Séries Reais
+*(Inserir `fig_p1_11_resposta_modelos_por_intensidade.pdf` e `fig_p1_12_desempenho_controlado_cpd.pdf`)*
+- **Quedas $-50\%$:** CPD localiza **82,0%** em $\pm 3$ dias (**erro mediano = 0,0 dia**).
+- **Rotação intradiária ($+4\ \mathrm{h}$, $\Delta\mathrm{kWh}=0$):** $S_{\text{behavior}}$ detecta **52,0%** (vs. `32,0%` no escore diário).
+- **Injeção reversa solar:** **100,0%** detectada; **carga nula energizada:** `96,0%` (CPD) / `100,0%` ($S_{\text{behavior}}$).
+- **Evento coletivo (80% do trafo):** **16/16** reclassificados como `GRID_DISTURBANCE` (`0,525` $\to$ `0,184`).
+
+---
+
+## Slide 16 — Ablação V0–V5 Sob Orçamento Fixo (Base A e Base B)
 *(Inserir `fig_p1_16b_ablacao_variantes_base_b.pdf`)*
 
 | Indicador | Baseline (V0) | Ensemble (V2) | Multivisão (V5) |
@@ -91,12 +143,11 @@
 | UCs com queda CPD $\ge 30\%$ no Top-2.000 (Base A) | 134 | 152 | **198** |
 | F1 controlado em perturbações (Base B, $K=400$) | 68,25% | 69,25% | **76,00%** |
 | Vazamento de lacunas de comunicação (Base B) | 31,50% | 22,00% | **18,00%** |
-| Quedas $-50\%$ localizadas $\le 3$d / erro mediano | — | — | **82,0% / 0,0 dia** |
-| Eventos coletivos isolados (80% circuito) | — | — | **16/16 (`GRID`)** |
+| Tempo computacional OOT (65.686 UCs) | 0,15 s | 11,04 s | **36,12 s** |
 
 ---
 
-## Slide 10 — Validação Multi-Corte (`v1` vs. `v2`: 19/11 $\to$ 25/11)
+## Slide 17 — Validação Multi-Corte: `v1` vs. `v2` (19/11 $\to$ 25/11)
 *(Inserir `fig_v2_02_comparacao_v1_vs_v2_auditoria.pdf`)*
 
 | Execução (corte) | Elegíveis | Quarentena | Bônus físico (% coorte) | Anom. Elét. | $S_{\text{tamper}} \ge 0{,}7$ | Cand. Fila |
@@ -108,17 +159,22 @@
 
 ---
 
-## Slide 11 — Estudos de Caso Reais (21/10 a 25/11/2026)
+## Slide 18 — Estudos de Caso Reais (21/10 a 25/11/2026)
 *(Inserir `fig_v2_03_evolucao_casos_reais_ate_25_nov.pdf`)*
-
 - **UC `908***00`:** queda de FA ($-68{,}3\%$) + RA contínua $\to$ `POSSIVEL_GD_NAO_CADASTRADA` (`0,7827`).
 - **UC `291***96`:** registrador avançou após retirada cadastral + silêncio após 05/11 $\to$ quarentena (`ANOMALIA_COMUNICACAO_ISOLADA`).
 - **UC `685***20`:** cadência 10 min reconciliada (`50%` $\to$ `99,49%`) + consumo elevado $\to$ fila prioritária (`0,8937`).
 
 ---
 
-## Slide 12 — Conclusões e Próximo Passo
-1. **Estabilidade de escala:** $P_{01}$--$P_{99}$ congelado garante deslocamento `0,000000`; pesos estáveis ($\pm 20\%$ $\to$ Jaccard $\ge 0{,}972$).
+## Slide 19 — Operacionalização e Piloto Prospectivo (Cap. 12)
+- **Cenário projetado:** $K = 2.000$ inspeções/mês, reserva de até 40% ($K_{\text{novo}} = 800$) para indicações do modelo.
+- **Avaliação de campo:** sorteio aleatorizado por bloco de circuito/período comparando carteira convencional vs. modelo (`Yield@k`, `Lift@k`, $\Delta t$ e $\mathrm{EMV}_i = p_i\theta_i V_i - C_i$).
+
+---
+
+## Slide 20 — Conclusões
+1. **Engenharia & Escala:** vínculo `UC--NIO`, saneamento sob carga e $P_{01}$--$P_{99}$ congelado (deslocamento `0,000000`).
 2. **Complementaridade:** gate zera quarentena no Top-2.000; multivisão eleva F1 na Base B de `68,25%` para `76,00%`.
-3. **Persistência real (+6 dias):** `89,85%` (`v1` Top-2k), `88,00%` (`v2` Top-2k) e `91,51%` na carteira completa `v2` (`3.933/4.298`).
-4. **Continuidade:** piloto aleatorizado (Cap. 12, $K=2.000$, reserva $K_{\text{novo}}=800$) para vincular a fila `v2` a desfechos reais de OS/TOI.
+3. **Persistência (+6 dias):** `89,85%` (`v1` Top-2k), `88,00%` (`v2` Top-2k) e `91,51%` na carteira completa `v2` (`3.933/4.298`).
+4. **Próximo passo:** piloto prospectivo para vincular a fila `v2` a desfechos reais de OS e TOI.
