@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -296,24 +297,24 @@ def load_uc_daily_timeseries(
         "FA_INTERVAL_MEDIAN", "FA_INTERVAL_IQR", "FA_RAMP_MAX",
         "U_L1_MEDIAN",
     ]
-    for fpath in selected_files:
+    def _read_daily_part(fpath: Path) -> pl.DataFrame | None:
         try:
             lf = pl.scan_parquet(str(fpath))
             avail = set(lf.collect_schema().names())
             if "UC" not in avail:
-                continue
+                return None
             cols_to_read = [c for c in wanted_cols if c in avail]
             df_part = (
                 lf.select(cols_to_read)
-                .with_columns(pl.col("UC").cast(pl.String).str.strip_chars().alias("_uc_clean"))
-                .filter(pl.col("_uc_clean").is_in(uc_variants))
-                .drop("_uc_clean")
+                .filter(pl.col("UC").cast(pl.String).str.strip_chars().is_in(uc_variants))
                 .collect()
             )
-            if df_part.height > 0:
-                frames.append(df_part)
+            return df_part if df_part.height > 0 else None
         except Exception:
-            continue
+            return None
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        frames = [df_p for df_p in pool.map(_read_daily_part, selected_files) if df_p is not None]
 
     if not frames:
         return {
@@ -616,16 +617,15 @@ def load_uc_hourly_timeseries(
         daily_res["fallback_reason"] = "no_interval_files_in_window"
         return daily_res
 
-    frames: list[pl.DataFrame] = []
-    for fpath in window_files:
+    def _read_interval_part(fpath: Path) -> pl.DataFrame | None:
         try:
             lf = pl.scan_parquet(str(fpath))
             avail = set(lf.collect_schema().names())
             if "NIO" not in avail or "FA_INTERVAL" not in avail:
-                continue
+                return None
             ts_col = "TIMESTAMP_LOCAL" if "TIMESTAMP_LOCAL" in avail else "TIMESTAMP_UTC"
             if ts_col not in avail:
-                continue
+                return None
             sel = ["NIO", ts_col, "FA_INTERVAL"]
             if "RA_INTERVAL" in avail:
                 sel.append("RA_INTERVAL")
@@ -633,16 +633,16 @@ def load_uc_hourly_timeseries(
                 sel.append("CADENCE_MINUTES")
             df_p = (
                 lf.select(sel)
-                .with_columns(pl.col("NIO").cast(pl.String).str.strip_chars().alias("_nio"))
-                .filter(pl.col("_nio").is_in(nio_variants))
+                .filter(pl.col("NIO").cast(pl.String).str.strip_chars().is_in(nio_variants))
                 .rename({ts_col: "TS"})
-                .drop("_nio")
                 .collect()
             )
-            if df_p.height > 0:
-                frames.append(df_p)
+            return df_p if df_p.height > 0 else None
         except Exception:
-            continue
+            return None
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        frames = [df_p for df_p in pool.map(_read_interval_part, window_files) if df_p is not None]
 
     if not frames:
         daily_res["fallback_reason"] = "no_interval_rows_for_uc"

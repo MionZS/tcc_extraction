@@ -220,6 +220,16 @@ _CATEGORY_META: dict[str, dict[str, str]] = {
 }
 
 
+def _dashboard_cache_signature() -> tuple[str, int, int, bool]:
+    src = _ACTIVE_DATA_PATH if (_ACTIVE_DATA_PATH is not None and _ACTIVE_DATA_PATH.exists()) else (
+        CLASSIFIED_PARQUET if CLASSIFIED_PARQUET.exists() else CLASSIFIED_CSV
+    )
+    if src is not None and src.exists():
+        st = src.stat()
+        return (str(src.resolve()), int(st.st_mtime_ns), int(st.st_size), bool(_ANONYMIZE_MODE))
+    return ("", 0, 0, bool(_ANONYMIZE_MODE))
+
+
 def _build_dashboard_stats(df: pl.DataFrame) -> dict:
     """Compute real anomaly counts by category, statistical behavior and feeder."""
     global _CACHED_DASHBOARD
@@ -229,6 +239,24 @@ def _build_dashboard_stats(df: pl.DataFrame) -> dict:
     with _DATA_LOCK:
         if _CACHED_DASHBOARD is not None:
             return _CACHED_DASHBOARD
+
+        cache_file = REPORTS_DIR / ".cockpit_dashboard_cache.json"
+        sig_path, sig_mtime, sig_size, sig_anon = _dashboard_cache_signature()
+        if cache_file.exists():
+            try:
+                cached = json.loads(cache_file.read_text(encoding="utf-8"))
+                meta_sig = cached.get("_sig", {})
+                if (
+                    meta_sig.get("path") == sig_path
+                    and meta_sig.get("mtime_ns") == sig_mtime
+                    and meta_sig.get("size") == sig_size
+                    and meta_sig.get("anonymize") == sig_anon
+                    and isinstance(cached.get("data"), dict)
+                ):
+                    _CACHED_DASHBOARD = cached["data"]
+                    return _CACHED_DASHBOARD
+            except Exception:
+                pass
 
         cols = set(df.columns)
         uc_col = "id__uc_id" if "id__uc_id" in cols else ("UC" if "UC" in cols else None)
@@ -376,6 +404,17 @@ def _build_dashboard_stats(df: pl.DataFrame) -> dict:
             "subtypes": subtypes_out,
             "top_feeders": top_feeders,
         }
+        try:
+            cache_file.parent.mkdir(parents=True, exist_ok=True)
+            cache_file.write_text(
+                json.dumps({
+                    "_sig": {"path": sig_path, "mtime_ns": sig_mtime, "size": sig_size, "anonymize": sig_anon},
+                    "data": _CACHED_DASHBOARD,
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+        except Exception:
+            pass
         return _CACHED_DASHBOARD
 
 
@@ -1949,6 +1988,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     let activeChartOffsetDays = 0;
     let lastLoadedChartData = null;
     let latestChartReqId = 0;
+    const ucTimeseriesCache = new Map();
 
     async function loadUcChart(uc, cutoff, granularity, days, offsetDays) {
       const reqId = ++latestChartReqId;
@@ -1972,6 +2012,29 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         slideControls.style.display = (activeChartGranularity === 'hourly' && activeChartDays < 30) ? 'inline-flex' : 'none';
       }
 
+      const cacheKey = `${uc}|${cutoff || ''}|${activeChartGranularity}|${activeChartDays}|${activeChartOffsetDays}`;
+      if (ucTimeseriesCache.has(cacheKey)) {
+        const cachedData = ucTimeseriesCache.get(cacheKey);
+        lastLoadedChartData = cachedData;
+        renderUcChartSvg(cachedData);
+        return;
+      }
+
+      // Fast in-memory slice from cached 30d hourly data when viewing 7d or 14d at offset 0
+      const full30Key = `${uc}|${cutoff || ''}|hourly|30|0`;
+      if (activeChartGranularity === 'hourly' && activeChartOffsetDays === 0 && activeChartDays < 30 && ucTimeseriesCache.has(full30Key)) {
+        const full30 = ucTimeseriesCache.get(full30Key);
+        if (full30 && full30.status === 'ok' && Array.isArray(full30.points) && full30.points.length > 0) {
+          const maxPts = activeChartDays * 24;
+          const slicedPts = full30.points.slice(-maxPts);
+          const slicedData = { ...full30, days: activeChartDays, points: slicedPts };
+          ucTimeseriesCache.set(cacheKey, slicedData);
+          lastLoadedChartData = slicedData;
+          renderUcChartSvg(slicedData);
+          return;
+        }
+      }
+
       box.innerHTML = '<div style="padding:28px;text-align:center;color:#94a3b8;font-size:12px;">Consultando telemetria real no Data Lake (ami_interval / uc_day_features)...</div>';
 
       try {
@@ -1984,6 +2047,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         const res = await fetch(`/api/v1/meter/${encodeURIComponent(uc)}/timeseries?${params.toString()}`);
         const data = await res.json();
         if (reqId !== latestChartReqId) return;
+        ucTimeseriesCache.set(cacheKey, data);
         lastLoadedChartData = data;
         renderUcChartSvg(data);
       } catch (err) {
@@ -2032,30 +2096,120 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       document.body.removeChild(link);
     }
 
-    function exportCurrentChartSvg() {
+    function buildCombinedChartSvg(ucLabel, granLabel) {
       const box = document.getElementById('ucChartBody');
-      if (!box) return;
+      if (!box) return null;
       const svgs = box.querySelectorAll('svg');
-      if (!svgs || svgs.length === 0) {
+      if (!svgs || svgs.length === 0) return null;
+
+      const parseBox = (el, fallbackW, fallbackH) => {
+        const vb = (el.getAttribute('viewBox') || '').trim().split(/\\s+/).map(Number);
+        if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) return { w: vb[2], h: vb[3] };
+        const w = parseFloat(el.getAttribute('width')) || fallbackW;
+        const h = parseFloat(el.getAttribute('height')) || fallbackH;
+        return { w, h };
+      };
+
+      const s1 = svgs[0];
+      const d1 = parseBox(s1, 760, 260);
+      const s2 = svgs.length > 1 ? svgs[1] : null;
+      const d2 = s2 ? parseBox(s2, d1.w, 120) : { w: d1.w, h: 0 };
+
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const bg = isLight ? '#ffffff' : '#070b12';
+      const fg = isLight ? '#0f172a' : '#e2e8f0';
+      const subFg = isLight ? '#475569' : '#94a3b8';
+
+      const W = Math.max(d1.w, d2.w);
+      const padTop = 44;
+      const gap = s2 ? 32 : 12;
+      const totalH = padTop + d1.h + (s2 ? gap + d2.h : 0) + 14;
+
+      const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let parts = [
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${totalH}" width="${W}" height="${totalH}">`,
+        `<rect x="0" y="0" width="${W}" height="${totalH}" fill="${bg}"/>`,
+        `<text x="14" y="20" fill="${fg}" font-family="sans-serif" font-size="13" font-weight="bold">UC ${esc(ucLabel)} — ${esc(granLabel)}</text>`,
+        `<text x="14" y="36" fill="${subFg}" font-family="sans-serif" font-size="11">1. Telemetria Ativa &amp; Envelopes de Anomalia</text>`,
+        `<g transform="translate(0, ${padTop})">${s1.innerHTML}</g>`
+      ];
+
+      if (s2) {
+        const y2Title = padTop + d1.h + 20;
+        const y2Chart = padTop + d1.h + gap;
+        parts.push(`<text x="14" y="${y2Title}" fill="${subFg}" font-family="sans-serif" font-size="11">2. Diagnóstico de Dados Faltantes (Completude da Telemetria por Janela)</text>`);
+        parts.push(`<g transform="translate(0, ${y2Chart})">${s2.innerHTML}</g>`);
+      }
+
+      parts.push('</svg>');
+      return parts.join('\\n');
+    }
+
+    function exportCurrentChartSvg() {
+      const ucName = maskUcText(activeDrawerUc || 'UC');
+      const gran = activeChartGranularity === 'hourly' ? `${activeChartDays}h` : '30d';
+      const source = buildCombinedChartSvg(ucName, gran);
+      if (!source) {
         alert('Nenhum gráfico SVG disponível para exportar.');
         return;
-      }
-      const svg1 = svgs[0];
-      const serializer = new XMLSerializer();
-      let source = serializer.serializeToString(svg1);
-      if (!source.match(/^<svg[^>]+xmlns="http\\:\\/\\/www\\.w3\\.org\\/2000\\/svg"/)) {
-        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
       }
       const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      const ucName = activeDrawerUc || 'UC';
-      const gran = activeChartGranularity === 'hourly' ? `${activeChartDays}h` : '30d';
       link.setAttribute('href', url);
       link.setAttribute('download', `UC_${ucName}_${gran}.svg`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+    }
+
+    async function saveAllChartFigs() {
+      if (!activeDrawerToken) return;
+      const btn = document.getElementById('btnSaveAllFigs');
+      const origText = btn ? btn.innerText : '💾 Salvar Figs';
+      if (btn) { btn.disabled = true; btn.innerText = '⏳ Salvando...'; }
+
+      const origGran = activeChartGranularity;
+      const origDays = activeChartDays;
+      const origOffset = activeChartOffsetDays;
+      const rawUc = String(activeDrawerUc || 'UC').replace(/[^a-zA-Z0-9_-]/g, '');
+      const maskedUc = rawUc.length <= 5 ? '***' : (rawUc.slice(0, 3) + '****' + rawUc.slice(-2));
+
+      // Fetch 30d_horario first so 14d_horario and 7d_horario slice instantaneously in memory
+      const combos = [
+        { gran: 'hourly', days: 30, tag: '30d_horario', label: '30d Horário' },
+        { gran: 'hourly', days: 14, tag: '14d_horario', label: '14d Horário' },
+        { gran: 'hourly', days: 7, tag: '7d_horario', label: '7d Horário' },
+        { gran: 'daily', days: 30, tag: '30d_diario', label: '30d Diário' },
+      ];
+
+      const files = [];
+      try {
+        for (const c of combos) {
+          await loadUcChart(activeDrawerToken, activeDrawerCutoff, c.gran, c.days, 0);
+          const svgCens = buildCombinedChartSvg(maskedUc, c.label);
+          const svgRaw = buildCombinedChartSvg(rawUc, c.label);
+          if (svgCens) files.push({ filename: `UC_${rawUc}_${c.tag}_censurada.svg`, svg: svgCens });
+          if (svgRaw) files.push({ filename: `UC_${rawUc}_${c.tag}_sem_censura.svg`, svg: svgRaw });
+        }
+
+        const res = await fetch('/api/v1/save-figs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uc: rawUc, files }),
+        });
+        const out = await res.json();
+        await loadUcChart(activeDrawerToken, activeDrawerCutoff, origGran, origDays, origOffset);
+        if (out.status === 'ok') {
+          alert(`Salvas ${out.saved} imagens combinadas em ${out.dir}`);
+        } else {
+          alert(`Erro ao salvar imagens: ${out.message || 'desconhecido'}`);
+        }
+      } catch (err) {
+        alert(`Falha ao salvar figuras: ${err}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = origText; }
+      }
     }
 
     function renderUcChartSvg(data) {
@@ -2353,6 +2507,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               </span>
               <button class="chart-btn btn-export-csv" id="btnExportCsv" title="Exportar série temporal atual para CSV" onclick="exportCurrentChartCsv()">📥 CSV</button>
               <button class="chart-btn btn-export-svg" id="btnExportSvg" title="Exportar gráfico vetorial atual para SVG" onclick="exportCurrentChartSvg()">🖼️ SVG</button>
+              <button class="chart-btn" id="btnSaveAllFigs" title="Salvar todas as combinações (7d/14d/30d horário e 30d diário, censurada e sem censura) em figs/" onclick="saveAllChartFigs()">💾 Salvar Figs</button>
               <button class="chart-btn" id="btnLgpdToggle" onclick="toggleLgpdMode()">${lgpdMaskMode ? '🔒 LGPD: Censurado' : '🔓 LGPD: Visível'}</button>
             </div>
           </div>
@@ -2720,6 +2875,30 @@ class CockpitHandler(BaseHTTPRequestHandler):
             return str(obj)
 
         return json.dumps(data, ensure_ascii=False, default=_json_default).encode("utf-8")
+
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/v1/save-figs":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                body = self.rfile.read(length)
+                payload = json.loads(body.decode("utf-8"))
+                files = payload.get("files", [])
+                figs_dir = PROJECT_ROOT / "figs"
+                figs_dir.mkdir(parents=True, exist_ok=True)
+                saved = 0
+                for item in files:
+                    fname = Path(str(item.get("filename", ""))).name
+                    svg_content = str(item.get("svg", ""))
+                    if fname and svg_content:
+                        (figs_dir / fname).write_text(svg_content, encoding="utf-8")
+                        saved += 1
+                self._send_json({"status": "ok", "saved": saved, "dir": "figs/"})
+            except Exception as exc:
+                self._send_json({"status": "error", "message": str(exc)})
+            return
+        self.send_response(404)
+        self.end_headers()
 
     def _send_json_bytes(self, raw_bytes: bytes):
         self.send_response(200)
