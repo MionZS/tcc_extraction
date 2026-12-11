@@ -9,13 +9,13 @@
     "csv": "docs/manuscript_figures/real_case_studies/fig_caso_908xxx00_fa_ra_completo_data.csv"
   },
   "sha256": {
-    "png": "e2fcf1cbd44988e38b2ee4920e86fc3a0476d5fa10152e871dc26d972a5d1936",
-    "svg": "ddbc8ded6a6b347457a72d10fd086c6e48c8152b39d6edee0c562bb66b51ec55",
-    "pdf": "a8bcf10bea0df983e3bc5d93b10e28f0273fedc504d03d296abc43984782b8d2",
+    "png": "380ee64e624e599272b9cddc7acaeb3bc77d6ded1d809ef1d31f877a3c833bab",
+    "svg": "e9106a10213137504ce18a4e4cd4a7ea077ec537cd6bcd056aeb931701ad9960",
+    "pdf": "724dd74886448d5cf1389f9cb247d1317a9301f317423ad1db33a0de658eab72",
     "csv": "47655bf9da3b1dcf4ac90c7d943f186b7e60649735b52f0fa8b4a8316d1c196a"
   },
   "origin_data": {
-    "uc_day_features_rows": 102,
+    "uc_day_features_rows": 108,
     "calendar_days": 110,
     "feeder_anon": "Circuito F-10"
   },

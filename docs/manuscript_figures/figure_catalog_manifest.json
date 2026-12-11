@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-26T14:39:10.265635",
+  "generated_at": "2026-12-11T13:25:26.443143",
   "canonical_manuscript": "TCC_AMI_Consolidado.pdf",
   "active_oot_run_id": "20261125_134559_972_oot_multiview",
   "figures": [
@@ -14,9 +14,9 @@
         "csv": "docs/manuscript_figures/ml_controlled_panels/fig_5_1a_isolation_forest_microcluster_data.csv"
       },
       "sha256": {
-        "png": "0cd319e77f87a4d3f4bd54fff2a00718c3c68e17dd16e09fa5dcab6bc5efeb56",
-        "svg": "2c0e7c7dc10f9eda1b268d9df5b3a9c89795e8a478a4802452b55b59c0f9f720",
-        "pdf": "21240d749e85bbd2c1a7cdbc848768387df26bf92d02989a6d62df6b96143057",
+        "png": "7d46eafaaabbed36e3b3f4072d1a9c1a8bf5876b224a2a5d22799cedaf75f46a",
+        "svg": "59a5775eb4963f5e877f5cb98adfc1ed6761fac7e0fa0e2698ec0232a835e550",
+        "pdf": "aedbc29074d6b0eb564e2bdbfd278fea31ec76c4b13334db0fa635253d09d1ec",
         "csv": "1d87c169667653d839914640f4815f90bf27c56184c5a04db056b00611ec525c"
       },
       "origin_data": {
@@ -53,9 +53,9 @@
         "csv": "docs/manuscript_figures/ml_controlled_panels/fig_5_1b_lof_escala_propria_data.csv"
       },
       "sha256": {
-        "png": "343e3094ade103db0f61b99e2080f31eca662bb92fe73f84206e5db7ce0572e3",
-        "svg": "e7282e30517022c7c29d591b28d18ad4fa4283ed834a1a1e369240b5dce6f5fe",
-        "pdf": "4221b4922ef73a076cbbbcab25e798c2272dc666e79405b8ef4e06fb377ba50a",
+        "png": "295c80051b4f1d686d4bd54c46b850b4ae5333c94b3f2f1f4e5404f9d842e6a2",
+        "svg": "b9bc8bee98ebb16766b356e4eea45792ccf6cf5292e7234153a1a72b68330b15",
+        "pdf": "0368ffbeca8b8add0ed2586f8b8e737927be4d79330a5d60a223c5470920f835",
         "csv": "2f55713af197e63cc5ba4e31532362e5d41aa596fdf534854f488a5688a813b6"
       },
       "origin_data": {
@@ -84,9 +84,9 @@
         "csv": "docs/manuscript_figures/ml_controlled_panels/fig_5_1c_contextualizacao_percentis_data.csv"
       },
       "sha256": {
-        "png": "5972cbc63fdf1f0ae4fe04078b3fff52f7694cd73ef59432baf83c15b3e86a3b",
-        "svg": "7d78ebea8d6f692cd3386bc377b571ae00427100b9d6e0fd7414ef2c745f64e8",
-        "pdf": "00eb2f0c2d113bbe2a447c2ed130a3f7e6237cec3dc98a551d5f7d0a2eb262b7",
+        "png": "2dd4810ab211318e7b8f3d399ec0f9d1eff66834f8dc920eac7b8c4c35c71c19",
+        "svg": "d4a88dfe13d5afa83d017b5800175c116aa963901a887a1979de160fb947e1cd",
+        "pdf": "fd0f9266bd68ac6436d5b280967eda2b994a25316f920a222d49056461357f1a",
         "csv": "6dea595a042f88994d76fb2d4aea5d2bc15ef3839566f41d9808521c8f8eef57"
       },
       "origin_data": {
@@ -105,6 +105,36 @@
       "interpretative_analysis_pt": "A comparação em percentis [0, 100]% elimina o viés de tamanho de amostra presente na posição ordinal bruta. No experimento controlado, a mudança para referência local apresenta concordância Jaccard Top-5% de 0.776, promovendo 7 casos locais em circuitos leves e atenuando 6 cargas elevadas nominais de circuito pesado."
     },
     {
+      "figure_id": "fig_caso_908xxx00_fa_ra_completo",
+      "section_target": "Estudo de Caso 1 — UC 908***00",
+      "title": "Série temporal completa FA/RA e perfil intradiário da UC 908***00 (02/08 a 19/11/2026)",
+      "files": {
+        "png": "docs/manuscript_figures/real_case_studies/fig_caso_908xxx00_fa_ra_completo.png",
+        "svg": "docs/manuscript_figures/real_case_studies/fig_caso_908xxx00_fa_ra_completo.svg",
+        "pdf": "docs/manuscript_figures/real_case_studies/fig_caso_908xxx00_fa_ra_completo.pdf",
+        "csv": "docs/manuscript_figures/real_case_studies/fig_caso_908xxx00_fa_ra_completo_data.csv"
+      },
+      "sha256": {
+        "png": "380ee64e624e599272b9cddc7acaeb3bc77d6ded1d809ef1d31f877a3c833bab",
+        "svg": "e9106a10213137504ce18a4e4cd4a7ea077ec537cd6bcd056aeb931701ad9960",
+        "pdf": "724dd74886448d5cf1389f9cb247d1317a9301f317423ad1db33a0de658eab72",
+        "csv": "47655bf9da3b1dcf4ac90c7d943f186b7e60649735b52f0fa8b4a8316d1c196a"
+      },
+      "origin_data": {
+        "uc_day_features_rows": 108,
+        "calendar_days": 110,
+        "feeder_anon": "Circuito F-10"
+      },
+      "parameters": {
+        "cadence_minutes": 10,
+        "window_days_oot": 30,
+        "cutoff": "2026-11-19"
+      },
+      "run_id": "20261125_134559_972_oot_multiview",
+      "caption_academic_pt": "Série temporal completa observada para a UC 908***00 (02/08 a 19/11/2026, medidor NIO-435***63): (A) energia ativa direta (FA) e reversa (RA) diárias com atualização administrativa em 31/10; (B) cobertura ajustada à cadência de 10 min; (C) comparação intradiária pré/pós-evento.",
+      "interpretative_analysis_pt": "O registro longitudinal demonstra queda persistente de FA após 31/10 (mediana de ~18,05 para 5,72 kWh/dia) acompanhada por 12 dias de injeção reversa RA em novembro (até 31,27 kWh/dia). Como o medidor NIO-435***63 permaneceu o mesmo durante a atualização cadastral, a correção de ciclo de vida redirecionou a UC para a hipótese diagnóstica POSSIVEL_GD_NAO_CADASTRADA (escore 0,9601), sem afirmar causa ou tecnologia antes de vistoria."
+    },
+    {
       "figure_id": "fig_caso_291xxx96_horarios_registradores",
       "section_target": "Estudo de Caso 2 — UC 291***96",
       "title": "Horários de leitura e evolução acumulada dos registradores da UC 291***96 (01/08 a 19/11/2026)",
@@ -116,8 +146,8 @@
       },
       "sha256": {
         "png": "ae636309e59a924fe3b7a5779e5a5417d955fbd2060ef568c054e85f0dd9ffa1",
-        "svg": "7530cff153891b45385fdf9c01c5cc8a488aa6f0a606168d2a0c81b839d2e920",
-        "pdf": "0bd7cb3fbf557c2cd2c7dd21180a49c347bdfe053cf741f69cacb8e9340c4c21",
+        "svg": "19740545302803c52d50e82f8003852803e20f012619cb83f94a4d062df3f57e",
+        "pdf": "e8d978e3fba83e21f8d449540a743180e1b515ba7e5120cb35448ac4d6ebd02c",
         "csv": "5eae242c1a94325134ee6ce62bdf2599565ca39a906da4bdadebdf9fb76abc5c"
       },
       "origin_data": {
@@ -146,8 +176,8 @@
       },
       "sha256": {
         "png": "90899bff6a1bbdd6fff865c852be29b4093c0b42395d0f820351f660d838d4f6",
-        "svg": "faaa9899fbebbcc3b8b5ac5e46f03825537641d1dbc9c19e50b48376a64fd2f2",
-        "pdf": "6eaa42692a0ef0f0cf29561c9711d3dcd66e2df120ef2515a2543ac77c00ad30",
+        "svg": "991e0611122b674161426f1d5aa92d0588d62e5995d33b42b7489ca0f0abeb3d",
+        "pdf": "5e0bd2523bfe35ee06aef778c8abf3a29cea738d5ed09afc7c65e759114c17d2",
         "csv": "093778e46ed804485d449fb4a483d5b6de0a74ec1132193d6048fce35b8a51ce"
       },
       "origin_data": {
@@ -166,36 +196,6 @@
       "run_id": "20261125_134559_972_oot_multiview",
       "caption_academic_pt": "Reconciliação empírica da cobertura da UC 685***20 (NIO-437***86, Δt=10 min): (A) série horária real observada (29/10 a 04/11/2026); (B) cobertura horária calculada sobre denominador fixo de 5 min (6/12 = 50,0%) versus denominador nativo de 10 min (6/6 = 100,0%); (C) série de 30 dias com média 4.298/4.320 = 99,49%.",
       "interpretative_analysis_pt": "A aparente divergência entre 50,0% (gráfico horário legado) e 99,49% (janela de 30 dias em uc_day_features) não decorre de perda de pacotes nem de alteração nos dados: o medidor operou em cadência nativa de 10 minutos (6 leituras/h; 144 leituras/dia). Ao dividir por 12 (grade fixa de 5 min), obtinha-se 50,0% constante sem nenhum gap físico; no cômputo diário consciente de cadência (denominador 144/dia), apenas 25/10 (141/144) e 26/10 (125/144) tiveram perdas parciais, resultando exatamente em 99,49%."
-    },
-    {
-      "figure_id": "fig_caso_908xxx00_fa_ra_completo",
-      "section_target": "Estudo de Caso 1 — UC 908***00",
-      "title": "Série temporal completa FA/RA e perfil intradiário da UC 908***00 (02/08 a 19/11/2026)",
-      "files": {
-        "png": "docs/manuscript_figures/real_case_studies/fig_caso_908xxx00_fa_ra_completo.png",
-        "svg": "docs/manuscript_figures/real_case_studies/fig_caso_908xxx00_fa_ra_completo.svg",
-        "pdf": "docs/manuscript_figures/real_case_studies/fig_caso_908xxx00_fa_ra_completo.pdf",
-        "csv": "docs/manuscript_figures/real_case_studies/fig_caso_908xxx00_fa_ra_completo_data.csv"
-      },
-      "sha256": {
-        "png": "e2fcf1cbd44988e38b2ee4920e86fc3a0476d5fa10152e871dc26d972a5d1936",
-        "svg": "ddbc8ded6a6b347457a72d10fd086c6e48c8152b39d6edee0c562bb66b51ec55",
-        "pdf": "a8bcf10bea0df983e3bc5d93b10e28f0273fedc504d03d296abc43984782b8d2",
-        "csv": "47655bf9da3b1dcf4ac90c7d943f186b7e60649735b52f0fa8b4a8316d1c196a"
-      },
-      "origin_data": {
-        "uc_day_features_rows": 102,
-        "calendar_days": 110,
-        "feeder_anon": "Circuito F-10"
-      },
-      "parameters": {
-        "cadence_minutes": 10,
-        "window_days_oot": 30,
-        "cutoff": "2026-11-19"
-      },
-      "run_id": "20261125_134559_972_oot_multiview",
-      "caption_academic_pt": "Série temporal completa observada para a UC 908***00 (02/08 a 19/11/2026, medidor NIO-435***63): (A) energia ativa direta (FA) e reversa (RA) diárias com atualização administrativa em 31/10; (B) cobertura ajustada à cadência de 10 min; (C) comparação intradiária pré/pós-evento.",
-      "interpretative_analysis_pt": "O registro longitudinal demonstra queda persistente de FA após 31/10 (mediana de ~18,05 para 5,72 kWh/dia) acompanhada por 12 dias de injeção reversa RA em novembro (até 31,27 kWh/dia). Como o medidor NIO-435***63 permaneceu o mesmo durante a atualização cadastral, a correção de ciclo de vida redirecionou a UC para a hipótese diagnóstica POSSIVEL_GD_NAO_CADASTRADA (escore 0,9601), sem afirmar causa ou tecnologia antes de vistoria."
     },
     {
       "figure_id": "fig_4_4a_tui_menu_governanca",
@@ -258,7 +258,7 @@
         "overview_png": "docs/manuscript_figures/platform_interfaces/cockpit_visao_geral.png"
       },
       "sha256": {
-        "png": "ebea4eb26376164b38454c2ae940431fbeea329c2cf20c62358e003b1a806c4a",
+        "png": "6d5d71989d84a2120ccca3536181e05f852803ba828f2f5cbbff0e05c5c54614",
         "overview_png": "df5582ae40f20c009158a216b6d3c1c788d68b7d8ccdc4508536fd597a7d822c"
       },
       "origin_data": {
@@ -287,7 +287,7 @@
         "svg": "docs/manuscript_figures/platform_interfaces/fig_4_4d_cockpit_raiox_uc_908xxx00_chart.svg"
       },
       "sha256": {
-        "png": "b4eb131befc16a0771af44ba4e1b740f73e790283fd538405c7d0887683e16b1",
+        "png": "d3fd41a4e46b55b2ee0dc5c2d407a171029fe64cf923c08ba36e4e4e8b794d6f",
         "svg": "6d190013c5151062d59bf640010cacdadcc89552e79163d11e62cfc10466aed6"
       },
       "origin_data": {
