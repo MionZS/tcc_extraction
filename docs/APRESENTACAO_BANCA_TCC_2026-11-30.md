@@ -1,6 +1,6 @@
-# Apresentação para Banca — TCC Engenharia Elétrica (UFPR) — 20 Slides
+# Apresentação para Banca — TCC Engenharia Elétrica (UFPR) — 21 Slides
 
-> **Regra de uso:** estes **20 slides** são apoio visual enxuto para ~18–20 min de apresentação. Tabelas e gráficos são exibidos **sem parágrafos explicativos** no slide; toda a fala e leitura numérica estão em `docs/ROTEIRO_EXPLICACOES_SLIDES_TCC_2026-11-30.md`.
+> **Regra de uso:** estes **21 slides** são apoio visual enxuto para ~18–20 min de apresentação. Tabelas e gráficos são exibidos **sem parágrafos explicativos** no slide; toda a fala e leitura numérica estão em `docs/ROTEIRO_EXPLICACOES_SLIDES_TCC_2026-11-30.md`.
 
 ---
 
@@ -27,16 +27,16 @@
 
 ---
 
-## Slide 4 — Histórico: Como Era Antes (`v0` / `v1` Inicial)
-- Premissa implícita: `1 UC = 1 NIO = 1 série`.
-- Vetor único misturando atributos elétricos e lacunas de comunicação.
-- Comitê inicial de **4 detectores** com normalização min–max **por lote** (`batch_minmax`).
-- Cobertura medida apenas pela **média dos dias presentes**.
-- Regra física incluindo corrente (`IMBALANCE_MAX`) e leitura de arquivo único de alarmes.
+## Slide 4 - Resposta antecipada: objetivo, entrega e evidência
+- **Objetivo:** localizar e caracterizar desvios por UC e período; priorizar investigação sob capacidade limitada, sem inferir fraude automaticamente.
+- **Entrega:** séries UC--NIO reconstruídas, especialistas por tipo de evidência, quarentena de comunicação e fila auditável.
+- **Evidência principal:** Base A real (65.686 UCs); gate reduziu de 138 para 0 as quarentenas no Top-2.000. Base B controlada: F1 de 68,25% (V0) para 76,00% (V5).
+- **Limite:** sem inspeção de campo, não há medida de acerto comercial nem de fraude comprovada.
 
 ---
 
 ## Slide 5 — Dificuldades Reais (1/3): Identidade e Cadência
+- Ponto de partida: a primeira versão supunha uma série por UC e misturava falhas de telemetria com desvio elétrico.
 1. **Troca de medidores e zeros à esquerda:**
    - CIS e MDM divergiam no NIO (8 vs. 10 dígitos); junção estática criava quebras falsas de consumo.
 2. **Cadência heterogênea (5 vs. 10 vs. 15 min):**
@@ -159,22 +159,36 @@
 
 ---
 
-## Slide 18 — Estudos de Caso Reais (21/10 a 25/11/2026)
-*(Inserir `fig_v2_03_evolucao_casos_reais_ate_25_nov.pdf`)*
-- **UC `908***00`:** queda de FA ($-68{,}3\%$) + RA contínua $\to$ `POSSIVEL_GD_NAO_CADASTRADA` (`0,7827`).
-- **UC `291***96`:** registrador avançou após retirada cadastral + silêncio após 05/11 $\to$ quarentena (`ANOMALIA_COMUNICACAO_ISOLADA`).
-- **UC `685***20`:** cadência 10 min reconciliada (`50%` $\to$ `99,49%`) + consumo elevado $\to$ fila prioritária (`0,8937`).
+## Slide 18 - Mudança de patamar com telemetria íntegra
+*Figuras: `figs/UC_5545544_30d_diario_censurada.svg` e `figs/UC_113354053_30d_diario_censurada.svg`; mostrar apenas rótulos mascarados.*
+- `554****44`: FA média de 77,8 kWh/dia nos dez primeiros dias; 12,4 kWh/dia nos dez finais.
+- `113****53`: série estável; 53,7 e 54,3 kWh/dia nos mesmos intervalos.
+- Cobertura diária ≥ 70% em ambas. Investigar causas antes de classificar a mudança.
 
 ---
 
-## Slide 19 — Operacionalização e Piloto Prospectivo (Cap. 12)
+## Slide 19 - Energia reversa persistente
+*Figura: `figs/UC_44717253_30d_diario_censurada.svg`; comparação opcional: `figs/UC_66850339_30d_diario_censurada.svg`.*
+- `447****53`: FA quase nula; RA > 1 kWh em 30/30 dias, cobertura diária ≥ 70%.
+- `668****39`: FA mediana ≈ 7,1 kWh/dia, RA > 1 kWh em 29/30 dias.
+- Verificar vínculo UC–NIO e cadastro de geração; fluxo reverso isolado não comprova irregularidade.
+
+---
+
+## Slide 20 — Operacionalização e Piloto Prospectivo (Cap. 12)
 - **Cenário projetado:** $K = 2.000$ inspeções/mês, reserva de até 40% ($K_{\text{novo}} = 800$) para indicações do modelo.
 - **Avaliação de campo:** sorteio aleatorizado por bloco de circuito/período comparando carteira convencional vs. modelo (`Yield@k`, `Lift@k`, $\Delta t$ e $\mathrm{EMV}_i = p_i\theta_i V_i - C_i$).
 
 ---
 
-## Slide 20 — Conclusões
+## Slide 21 — Conclusões
 1. **Engenharia & Escala:** vínculo `UC--NIO`, saneamento sob carga e $P_{01}$--$P_{99}$ congelado (deslocamento `0,000000`).
 2. **Complementaridade:** gate zera quarentena no Top-2.000; multivisão eleva F1 na Base B de `68,25%` para `76,00%`.
 3. **Persistência (+6 dias):** `89,85%` (`v1` Top-2k), `88,00%` (`v2` Top-2k) e `91,51%` na carteira completa `v2` (`3.933/4.298`).
 4. **Próximo passo:** piloto prospectivo para vincular a fila `v2` a desfechos reais de OS e TOI.
+
+## Reserva para perguntas
+- `908***00`, `291***96` e `685***20`: conservar figuras e interpretações do artigo para discutir queda com reversão, vínculo cadastral e cadência de 10 min.
+- `958****12`: consumo direto elevado com RA presente em 28/30 dias.
+- `997****30`: investigar os picos e a escala antes de interpretar escores extremos.
+- Usar somente versões `*_censurada.svg` nos slides. Renomear os arquivos ao exportar para evitar números completos em caminhos ou metadados.

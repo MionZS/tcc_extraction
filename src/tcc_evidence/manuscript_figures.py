@@ -993,8 +993,16 @@ def generate_real_case_study_figures(run_dirs: dict[str, Path], feeder_map: dict
     ax_cov = fig.add_subplot(gs[1, 0])
     ax_int = fig.add_subplot(gs[1, 1])
 
-    ax_ts.plot(dt_objs_908, fa_908, color="#1d4ed8", lw=2.0, marker="o", markersize=2.8, label="Energia Ativa Direta FA (kWh/dia)")
-    ax_ts.plot(dt_objs_908, ra_908, color="#059669", lw=2.1, linestyle="--", marker="s", markersize=2.8, label="Energia Ativa Reversa RA (kWh/dia)")
+    def _interp_plot(vals_seq):
+        arr = np.asarray([np.nan if v is None else float(v) for v in vals_seq], dtype=np.float64)
+        mask = np.isfinite(arr)
+        if mask.any() and not mask.all():
+            idx = np.arange(len(arr), dtype=np.float64)
+            return np.interp(idx, idx[mask], arr[mask])
+        return arr
+
+    ax_ts.plot(dt_objs_908, _interp_plot(fa_908), color="#1d4ed8", lw=2.0, marker="o", markersize=2.8, label="Energia Ativa Direta FA (kWh/dia)")
+    ax_ts.plot(dt_objs_908, _interp_plot(ra_908), color="#059669", lw=2.1, linestyle="--", marker="s", markersize=2.8, label="Energia Ativa Reversa RA (kWh/dia)")
     ax_ts.axvspan(date(2026, 10, 29), date(2026, 10, 30), color="#ef4444", alpha=0.16, label="Silêncio de Telemetria (29–30/10, 48h)")
     ax_ts.axvline(date(2026, 10, 31), color="#d97706", linestyle="-.", lw=1.8, label="Atualização Cadastral CIS (31/10, mesmo NIO-435***63)")
     ax_ts.set_title("A. Série Diária Completa Observada (02/08 a 19/11/2026) — Queda FA (-68,3%) + Injeção Reversa RA (12 dias)", fontweight="bold")

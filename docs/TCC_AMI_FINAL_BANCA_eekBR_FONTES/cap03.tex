@@ -4,7 +4,7 @@
 
 Uma queda aparente na energia diária de uma UC muda de significado conforme o estado da medição: se faltam intervalos de leitura, o recuo pode refletir apenas perda de pacotes; se a cobertura está íntegra, interessa saber se a mudança ocorreu também nos vizinhos do mesmo circuito ou apenas naquela instalação. Condensar essas verificações em um único classificador binário mistura integridade do canal, raridade estatística, evento elétrico e irregularidade comercial em uma mesma nota.
 
-Trabalhos sobre perdas não técnicas demonstram que a seleção e a ordenação de consumidores são problemas relevantes, e não apenas a classificação em conjuntos experimentais \autocite{sau2023,han2026}. A literatura de análise de outliers, por sua vez, distingue raridade global, densidade local e desvios em séries temporais, com diferentes hipóteses sobre a distribuição dos dados \autocite{aggarwal2017}. Já a interpretação de distúrbios elétricos requer reconhecer quando regras físicas fornecem informações que não deveriam ser aprendidas cegamente a partir de dados \autocite{bollen2007,bollen2006}.
+Trabalhos sobre perdas não técnicas demonstram que a seleção e a ordenação de consumidores são problemas relevantes, e não apenas a classificação em conjuntos experimentais \autocite{sau2023,han2026}. A literatura de análise de observações atípicas, por sua vez, distingue raridade global, densidade local e desvios em séries temporais, com diferentes hipóteses sobre a distribuição dos dados \autocite{aggarwal2017}. Já a interpretação de distúrbios elétricos requer reconhecer quando regras físicas fornecem informações que não deveriam ser aprendidas cegamente a partir de dados \autocite{bollen2007,bollen2006}.
 
 A lacuna metodológica tratada neste trabalho está na \textbf{articulação dessas três perspectivas sobre dados AMI heterogêneos e temporalmente versionados}. O mesmo registro deve ser visto como medição física, evento temporal, observação estatística e evidência potencial para uma decisão operacional. Por isso, a decomposição multivisão não é somente uma opção de organização de software: evita que uma falha de comunicação seja aprendida como padrão elétrico e que uma troca de medidor seja confundida com uma mudança de regime da instalação.
 
@@ -26,13 +26,13 @@ A análise individual de curvas AMI complementa essa perspectiva ao associar des
 
 \section{Resolução temporal dos dados AMI e limite de inferência}\label{resoluuxe7uxe3o-temporal-dos-dados-ami-e-limite-de-inferuxeancia}
 
-A literatura clássica de qualidade da energia trabalha frequentemente com formas de onda de alta frequência, apropriadas para transitórios, afundamentos, elevações e harmônicos \autocite{bollen2006}. Dados AMI em cadência de minutos ocupam outro domínio. Fenômenos subcíclicos que não foram registrados explicitamente como eventos pelo medidor já foram integrados ou filtrados antes de chegar ao Data Lake.
+A literatura clássica de qualidade da energia trabalha frequentemente com formas de onda de alta frequência, apropriadas para transitórios, afundamentos, elevações e harmônicos \autocite{bollen2006}. Dados AMI em cadência de minutos ocupam outro domínio. Fenômenos subcíclicos que não foram registrados explicitamente como eventos pelo medidor já foram integrados ou filtrados antes de chegar ao \textit{data lake}.
 
 Da literatura de análise de distúrbios aproveita-se a separação em três operações --- segmentação temporal da série, extração de descritores e combinação entre regras determinísticas e modelos estatísticos \autocite{bollen2007} --- adaptadas às escalas suportadas pela cadência AMI de 5 a 15 minutos: perfis horários de 24 horas, totais diários e janelas de múltiplas semanas.
 
 \section{Estatística robusta e representação do histórico}\label{estatuxedstica-robusta-e-representauxe7uxe3o-do-histuxf3rico}
 
-Médias simples são sensíveis a picos e podem ocultar heterogeneidade. Por isso, a metodologia utiliza medidas robustas como mediana, MAD e quantis para descrever o comportamento histórico. Essas estatísticas são especialmente úteis quando o interesse é reconhecer uma mudança no patamar ou na dispersão sem permitir que poucos eventos extremos redefinam o próprio baseline.
+Médias simples são sensíveis a picos e podem ocultar heterogeneidade. Por isso, a metodologia utiliza medidas robustas como mediana, \textit{MAD} (\textit{Median Absolute Deviation}, desvio absoluto mediano) e quantis para descrever o comportamento histórico. Essas estatísticas são especialmente úteis quando o interesse é reconhecer uma mudança no patamar ou na dispersão sem permitir que poucos eventos extremos redefinam a própria referência comparativa.
 
 Para uma série diária de energia \(E_d\), a mediana histórica é dada por:
 
@@ -42,15 +42,15 @@ e a dispersão robusta pode ser descrita por:
 
 \[\operatorname{MAD}(E)=\operatorname{med}_{d\in V}|E_d-\widetilde E|.\]
 
-O conjunto $V$ contém apenas dias válidos da UC. Ambas as medidas conservam a unidade de energia diária (kWh/dia). Essas medidas não substituem a série temporal. Elas funcionam como uma representação complementar, utilizada tanto para construir atributos quanto para gerar bandas de referência interpretáveis nos gráficos de acompanhamento.
+Nas expressões, $d$ representa o índice do dia; $V$, o conjunto de dias válidos da unidade consumidora; $E_d$, a energia medida no dia $d$; $\widetilde E$, a mediana das energias diárias válidas; e $\operatorname{MAD}(E)$, a mediana dos desvios absolutos em relação a $\widetilde E$. As grandezas energéticas são expressas em kWh/dia. O cálculo pressupõe um conjunto não vazio de dias válidos. O MAD não representa, por si só, o desvio-padrão da distribuição. Essas medidas não substituem a série temporal: funcionam como representação complementar para construir atributos e gerar bandas de referência nos gráficos de acompanhamento.
 
 \section{Detecção de anomalias e raridade multivariada}\label{detecuxe7uxe3o-de-anomalias-e-raridade-multivariada}
 
-A detecção de outliers busca observações incompatíveis com uma distribuição de referência \autocite{aggarwal2017}. Neste trabalho, métodos como Isolation Forest, LOF e PCA residual são avaliados como formas distintas de representar raridade. A abordagem original combinava diferentes detectores sobre um espaço global de atributos. A arquitetura atual mantém esse baseline, mas restringe o subespaço de cada especialista para impedir que o modelo elétrico aprenda, por exemplo, que ausência de pacote é uma propriedade elétrica da UC.
+A detecção de observações atípicas busca identificar registros incompatíveis com uma distribuição de referência \autocite{aggarwal2017}. Neste trabalho, \textit{Isolation Forest} (IF, floresta de isolamento), \textit{Local Outlier Factor} (LOF, fator de anomalia local) e o resíduo da \textit{Principal Component Analysis} (PCA, análise de componentes principais) são avaliados como formas distintas de representar raridade. A abordagem original combinava diferentes detectores sobre um espaço global de atributos. A arquitetura atual mantém essa referência comparativa, mas restringe o subespaço de cada especialista para impedir que o modelo elétrico aprenda, por exemplo, que ausência de pacote é uma propriedade elétrica da UC.
 
 Essa separação é uma mudança de representação, não de objetivo. O escore continua sendo utilizado para localizar casos raros, mas passa a ser interpretado dentro do domínio ao qual os atributos pertencem.
 
-\section{Change Point Detection e mudança de regime}\label{change-point-detection-e-mudanuxe7a-de-regime}
+\section{\textit{Change Point Detection} (\textit{CPD}, detecção de pontos de mudança) e mudança de regime}\label{change-point-detection-e-mudanuxe7a-de-regime}
 
 Uma instalação pode reduzir seu consumo para um novo patamar persistente sem que nenhum dia isolado pareça extremo frente ao restante da cidade; inversamente, uma alteração iniciada antes da janela observada já aparece estabilizada no corte transversal. Métodos de detecção de ponto de mudança (\emph{Change Point Detection} --- CPD) tratam especificamente a transição longitudinal, segmentando a série da própria UC em subperíodos de nível homogêneo para estimar o instante da quebra \autocite{truong2020}.
 
@@ -64,7 +64,7 @@ Para um dia \(d\) com \(T\) intervalos, define-se o vetor:
 
 \[\mathbf{x}_d=[x_{d,1},x_{d,2},\ldots,x_{d,T}].\]
 
-Uma representação de forma pode ser obtida por normalização da curva, enquanto a energia total diária é preservada como feature independente. PCA e clustering podem então construir arquétipos de dia. A sequência dos arquétipos atribuídos à mesma UC permite distinguir um dia isolado de uma alteração persistente na rotina.
+Uma representação de forma pode ser obtida por normalização da curva, enquanto a energia total diária é preservada como atributo independente. A análise de componentes principais e o agrupamento podem então construir arquétipos de dia. A sequência dos arquétipos atribuídos à mesma UC permite distinguir um dia isolado de uma alteração persistente na rotina.
 
 Assim, um domingo sempre diferente pode ser parte do padrão normal da instalação; o sinal de interesse aparece quando a frequência, a posição semanal ou a morfologia desses dias começa a mudar. Essa representação comportamental, identificada por \(S_{behavior}\) na arquitetura, complementa o CPD: o primeiro descreve \textbf{qual tipo de dia está ocorrendo e com que frequência}; o segundo procura \textbf{quando a distribuição temporal mudou}.
 
@@ -84,11 +84,11 @@ A mesma lógica vale para transformadores: eventos simultâneos entre várias UC
 
 Isolation Forest é útil para desvios globalmente raros, mas não assegura que uma observação pouco extrema na cidade inteira seja normal entre consumidores semelhantes \autocite{liu2008}. LOF introduz uma referência de densidade local, à custa da sensibilidade à métrica, à dimensionalidade e ao tamanho do conjunto de vizinhos \autocite{breunig2000}. ECOD utiliza extremidades de distribuições marginais; PCA, por outro lado, explicita subespaços dominantes e resíduos de reconstrução. Nenhuma dessas medidas, isoladamente, resolve \emph{quando} um comportamento mudou, motivando o uso separado de métodos de detecção de ponto de mudança \autocite{truong2020}.
 
-O agrupamento de perfis diários com K-Means não é empregado como detector de fraude: seu papel consiste em definir referências comparáveis de forma e, quando há histórico suficiente, estudar alterações na frequência de tipos de dia. Regras elétricas e evidências topológicas funcionam como instrumentos de interpretação e exclusão de hipóteses, preservando a diferença entre uma ocorrência comum de rede e um fenômeno localizado. Assim, o ganho esperado da arquitetura é \textbf{redução de ambiguidade}, não aumento automático de uma métrica de classificação.
+O agrupamento de perfis diários com \textit{K-Means} (agrupamento por $k$ médias) não é empregado como detector de fraude: seu papel consiste em definir referências comparáveis de forma e, quando há histórico suficiente, estudar alterações na frequência de tipos de dia. Regras elétricas e evidências topológicas funcionam como instrumentos de interpretação e exclusão de hipóteses, preservando a diferença entre uma ocorrência comum de rede e um fenômeno localizado. Assim, o ganho esperado da arquitetura é \textbf{redução de ambiguidade}, não aumento automático de uma métrica de classificação.
 
 A superioridade da metodologia refinada deve ser demonstrada por efeito marginal dos componentes e, quando houver rótulos de inspeção, pelo rendimento operacional. A mera redução do número de UCs sinalizadas não garante melhora: também pode excluir casos relevantes. Essa consequência orienta os experimentos de ablação e sensibilidade apresentados adiante.
 
 
-A escolha do K-Means sobre perfis normalizados conserva a comparação por horário e torna os centroides interpretáveis. Distâncias elásticas como DTW admitem deslocamentos temporais; autoencoders podem representar formas mais complexas. Essas alternativas não foram comparadas experimentalmente, de modo que não se afirma superioridade do K-Means. A opção privilegia uma referência simples e verificável de morfologia.
+A escolha do \textit{K-Means} sobre perfis normalizados conserva a comparação por horário e torna os centroides interpretáveis. O \textit{Dynamic Time Warping} (DTW, alinhamento temporal dinâmico) admite deslocamentos temporais; codificadores automáticos podem representar formas mais complexas. Essas alternativas não foram comparadas experimentalmente, de modo que não se afirma superioridade do \textit{K-Means}. A opção privilegia uma referência simples e verificável de morfologia.
 
 

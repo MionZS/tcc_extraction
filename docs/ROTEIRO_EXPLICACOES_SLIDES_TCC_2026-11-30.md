@@ -1,4 +1,4 @@
-# Roteiro de Explicações para os 20 Slides e Tabelas (Defesa TCC)
+# Roteiro de Explicações para os 21 Slides e Tabelas (Defesa TCC)
 
 Este arquivo acompanha `docs/APRESENTACAO_BANCA_TCC_2026-11-30.md` (1 para 1). Como os slides mostram apenas tópicos, tabelas e gráficos limpos, use este roteiro para **explicar cada número, denominador e decisão técnica** à banca.
 
@@ -10,18 +10,11 @@ Este arquivo acompanha `docs/APRESENTACAO_BANCA_TCC_2026-11-30.md` (1 para 1). C
 
 ---
 
-## Slides 4 a 7 — Histórico e Dificuldades ("Como era antes e por que mudamos")
-- **Slide 4 (`v0`/`v1` inicial):** Explique que o projeto começou com um pipeline clássico (`1 UC = 1 NIO`, 4 detectores com `batch_minmax`, vetor único, média simples de cobertura).
-- **Slide 5 (Identidade e Cadência):**
-  - *Troca de medidores:* 1.288 UCs tinham mais de um medidor; CIS e MDM divergiam em zeros à esquerda. Sem vigência temporal, a troca criava degrau falso.
-  - *Cadência:* na UC `685***20`, dividir 6 leituras/h (10 min) por 12 slots (5 min) dava 50% constante.
-- **Slide 6 (Física e Telemetria):**
-  - *Madrugada:* correntes $< 1{,}0\ \mathrm{A}$ e fases inexistentes geravam desequilíbrio falso.
-  - *Silêncios de 15 dias:* na `v1`, a cobertura média era calculada só nos dias presentes (~99%), deixando vazar 31% dos apagões de 15 dias para o modelo elétrico.
-- **Slide 7 (Modelagem e Escala):**
-  - *Batch drift:* `MinMaxScaler` por lote deslocava escores em até `0,2291` ao tirar 1% de outliers.
-  - *Bônus $+0{,}15$:* na `v1`, `IMBALANCE_MAX` incluía corrente (`46,73%` da coorte = 30.694 UCs) em vez de apenas tensão/reversão (`0,19%`).
-  - *Alarmes:* o código buscava `alarm_events.parquet` único em vez das partições.
+## Slides 4 a 7 - Resposta antecipada e dificuldades
+- **Slide 4:** declarar o objetivo mensuravel: localizar UC e periodo, separar problemas de comunicacao e priorizar investigacao. Entrega: fila auditavel. Evidencia: 138 para 0 quarentenas no Top-2.000 na Base A; F1 de 68,25% para 76,00% na Base B controlada. Sem OS/TOI, nao afirmar ganho de vistorias ou fraude comprovada.
+- **Slide 5:** ponto de partida: uma serie por UC e sinais misturados. Reconstrucao UC--NIO com vigencia; medidores de 10 min nao podem ser medidos em grade fixa de 5 min.
+- **Slide 6:** filtros fisicos por fase e carga; silencio de 15 dias nao equivale a consumo zero.
+- **Slide 7:** normalizacao congelada, bonus fisico restrito e alarmes particionados corrigem deriva e falsos positivos.
 
 ---
 
@@ -61,7 +54,12 @@ Este arquivo acompanha `docs/APRESENTACAO_BANCA_TCC_2026-11-30.md` (1 para 1). C
 
 ---
 
-## Slides 18 a 20 — Casos Reais, Piloto e Conclusões
-- **Slide 18 (Casos Reais):** `908***00` (GD não cadastrada; ressalva de que sem balanço a montante não se descarta inversão de TC), `291***96` (registrador pós-retirada + quarentena), `685***20` (cadência 10 min reconciliada).
-- **Slide 19 (Piloto Cap. 12):** Cenário futuro com $K=2.000$/mês ($K_{\text{novo}}=800$), sorteio aleatorizado por bloco para medir *yield*, antecipação $\Delta t$ e EMV líquido com OS/TOI reais.
-- **Slide 20 (Conclusões & Overfitting):** Se perguntarem de *overfitting*: modelo não supervisionado, sem rótulos, treino congelado até 31/10, Jaccard $\ge 0{,}972$ sob $\pm 20\%$ nos pesos e retenção $\ge 88\%$ em +6 dias reais.
+## Slides 18 a 21 - Casos, piloto e conclusões
+- **Slide 18:** queda da `554****44` contra estabilidade da `113****53`: médias inicial/final 77,8/12,4 e 53,7/54,3 kWh/dia. Ambas têm cobertura adequada. A causa permanece em aberto.
+- **Slide 19:** `447****53` tem RA > 1 kWh nos 30 dias e FA quase nula; conferir vínculo UC–NIO e geração. Comparação opcional: `668****39`, com FA e RA concomitantes.
+- **Slide 20:** piloto prospectivo; até 800 das 2.000 inspeções mensais. Yield depende de OS/TOI reais.
+- **Slide 21:** reconstrução de séries, comunicação, persistência e limite sem inspeção de campo.
+
+## Reserva
+- `908***00`, `291***96`, `685***20`: casos já documentados no artigo.
+- Não associar escores ou desfechos aos novos SVGs sem cruzamento com a execução congelada.

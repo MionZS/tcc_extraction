@@ -983,7 +983,10 @@ def plot_uc_interactive(
         ax_top.axhspan(lo, up, color="#0284c7", alpha=0.12, label="Faixa robusta (±3,5 escalas)")
         ax_top.axhline(med, color="#0369a1", ls="--", lw=1.4, label=f"Baseline Mediana ({med:.2f} {unit})")
 
-    ax_top.plot(xs, vals, color="#0f172a", lw=1.8, label="Consumo Real Medido (FA)")
+    # Interpolate finite values across gaps for visual continuity (matching web UI), while keeping GAP_TELECOM shading
+    finite_mask = np.isfinite(vals)
+    vals_plot = np.interp(xs, xs[finite_mask], vals[finite_mask]) if finite_mask.any() and not finite_mask.all() else vals
+    ax_top.plot(xs, vals_plot, color="#0f172a", lw=1.8, label="Consumo Real Medido (FA)")
 
     # Gaps (< 70% coverage)
     gap_labeled = False

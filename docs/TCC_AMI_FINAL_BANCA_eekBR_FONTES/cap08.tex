@@ -8,7 +8,7 @@ O objetivo de \(S_{comm}\) é responder se a telemetria possui integridade sufic
 
 Uma leitura ausente registra falha ou atraso de comunicação e reduz a amostra disponível para estimar grandezas elétricas na janela; incluí-la diretamente no vetor elétrico faria o detector tratar perda de pacotes como queda de carga. Por isso, o filtro de cobertura mínima é parametrizado (adotando-se 70\% em 30 dias como referência inicial) e submetido a ensaio específico de sensibilidade.
 
-\section{Change Point Engine}\label{change-point-engine}
+\section{Motor de detec\c{c}\~ao de pontos de mudan\c{c}a}\label{change-point-engine}
 
 O bloco de mudança de regime produz atributos como:
 
@@ -60,7 +60,7 @@ Defina \(c_{u,d}\) como o arquétipo atribuído ao dia \(d\) da UC \(u\). Para c
 
 \[q^{base}_{u,w}(c)=P(c_{u,d}=c\mid weekday(d)=w).\]
 
-Um dia recebe escore de atipicidade quando seu perfil tem baixa compatibilidade com a distribuição histórica correspondente. A proporção de dias atípicos em uma janela \(W\) é dada pela Equação \eqref{dias}:
+Nessa expressão, $u$ identifica a unidade consumidora, $d$ o dia, $w$ a classe de dia da semana e $c$ o arquétipo diário. $c_{u,d}$ é o arquétipo atribuído à UC $u$ no dia $d$, e $q^{base}_{u,w}(c)$ é a frequência relativa de referência para o arquétipo $c$ naquela classe de dia. Um dia recebe escore de atipicidade quando seu perfil tem baixa compatibilidade com a distribuição histórica correspondente. A proporção de dias atípicos em uma janela \(W\) é dada pela Equação \eqref{dias}:
 
 \begin{equation}\label{dias}
 R_A(u,W)=\frac{\sum_{d\in V_{u,W}}A_{u,d}}{|V_{u,W}|},\qquad |V_{u,W}|>0,
@@ -71,6 +71,8 @@ R_A(u,W)=\frac{\sum_{d\in V_{u,W}}A_{u,d}}{|V_{u,W}|},\qquad |V_{u,W}|>0,
 Para distinguir uma rotina historicamente heterogênea de uma alteração recente, compara-se a proporção de dias atípicos entre a janela recente e a janela de referência:
 
 \[\Delta R_A=R_A(u,W_{recent})-R_A(u,W_{base}).\]
+
+Em $R_A(u,W)$, $V_{u,W}$ é o conjunto de dias válidos da UC $u$ dentro da janela $W$, $A_{u,d}\in\{0,1\}$ indica se o dia foi classificado como atípico e $|V_{u,W}|$ é a quantidade de dias válidos. A condição $|V_{u,W}|>0$ evita divisão por zero. Na diferença, $W_{recent}$ designa a janela recente e $W_{base}$ a janela de referência; $\Delta R_A$ é uma diferença adimensional entre proporções.
 
 Também pode ser monitorada a mudança da distribuição de arquétipos entre janelas, por exemplo por divergência de Jensen--Shannon \autocite{lin1991}. Dessa forma, uma rotina semanal estável pode permanecer normal mesmo contendo dias diferentes, enquanto o aparecimento de novos tipos de dia ou o aumento persistente de sua frequência gera evidência de mudança comportamental.
 
@@ -98,15 +100,21 @@ A expressão ``fusão dos especialistas'\,' descreve \textbf{operações diferen
 
 \subsection{Primeiro nível: consenso dos detectores elétricos}\label{primeiro-nuxedvel-consenso-dos-detectores-eluxe9tricos}
 
+Neste capítulo, IF designa \textit{Isolation Forest} (floresta de isolamento); LOF, \textit{Local Outlier Factor} (fator de anomalia local); ECOD, \textit{Empirical Cumulative Distribution Functions for Outlier Detection} (detecção de anomalias por funções de distribuição acumulada empíricas); COPOD, \textit{Copula-Based Outlier Detection} (detecção de anomalias baseada em cópulas); HBOS, \textit{Histogram-Based Outlier Score} (escore de anomalia baseado em histogramas); e PCA, \textit{Principal Component Analysis} (análise de componentes principais). Essas denominações são retomadas quando necessário para distinguir os detectores e suas funções.
+
 Duas versões do detector elétrico foram desenvolvidas ao longo do projeto. A configuração preliminar do comitê combinava \textbf{quatro detectores} (Isolation Forest, LOF, ECOD e PCA residual), com normalização min--max na própria coorte e bônus de regra física. Essa variante explica a evolução do sistema e os ensaios didáticos iniciais, \textbf{não devendo ser confundida com o ensemble OOT reportado em novembro}.
 
 Na campanha \texttt{OOT\_MULTIVIEW} de 19/11/2026, o especialista elétrico emprega \textbf{seis detectores}: Isolation Forest (IF), LOF, ECOD, COPOD, HBOS e PCA residual. Para a observação \(i\) e o detector \(m\), define-se \(s_{i,m}\) como o escore bruto orientado para que valores maiores indiquem maior raridade. A normalização utiliza os limites dos quantis $P_{01}$ e $P_{99}$ congelados no conjunto de ajuste:
 
 \[z_{i,m}=\operatorname{clip}_{[0,1]}\!\left(\frac{s_{i,m}-a_m}{b_m-a_m}\right),\qquad a_m=Q_{0,01}^{train}(s_m),\quad b_m=Q_{0,99}^{train}(s_m).\]
 
+O índice $i$ representa uma observação e $m$ identifica um detector. O escore bruto $s_{i,m}$ é orientado para que valores maiores indiquem maior raridade; $s_m$ representa a distribuição dos escores do detector $m$ no conjunto de ajuste. Os limites $a_m$ e $b_m$ são os quantis de 1\% e 99\% dessa distribuição, estimados no treino e congelados na inferência. O operador $\operatorname{clip}_{[0,1]}(x)=\min(1,\max(0,x))$ limita o argumento ao intervalo unitário. O escore normalizado $z_{i,m}$ é adimensional e não representa uma probabilidade.
+
 Quando \(b_m-a_m<10^{-12}\) (amplitude degenerada por empates em cauda), adota-se o quantil superior estendido ($P_{99,9}$) ou os extremos de treino com compressão logarítmica para evitar o esmagamento dos escores. O escore elétrico combinado é definido por:
 
 \[S_{elec,i}^{(6)}=\operatorname{clip}_{[0,1]}\!\left(\sum_{m\in\{\mathrm{IF},\mathrm{LOF},\mathrm{ECOD},\mathrm{COPOD},\mathrm{HBOS},\mathrm{PCA}\}}w_mz_{i,m}+0{,}15R_i\right),\]
+
+O escore $S_{\mathrm{elec},i}^{(6)}$ combina os seis valores normalizados $z_{i,m}$. Cada peso adimensional $w_m$ corresponde a um detector e a soma dos pesos é unitária. O indicador binário $R_i$ assinala a ativação da regra elétrica crítica. O acréscimo de 0,15 é um bônus heurístico, separado dos pesos. A saturação limita o resultado a $[0,1]$, sem interpretação probabilística.
 
 com pesos \(\mathbf w=(0{,}22;0{,}20;0{,}18;0{,}18;0{,}10;0{,}12)\) e \(R_i\in\{0,1\}\) representando a ativação da regra elétrica crítica da política. Os pesos e o bônus são escolhas heurísticas de projeto, não estimativas de parâmetros de um modelo supervisionado. Sua sensibilidade individual é avaliada nos ensaios de ablação. O bônus de \(0{,}15\) não é peso de detector. As regras permanecem condições de triagem e não confirmação de violação regulatória ou fraude.
 
@@ -124,15 +132,21 @@ O \texttt{ElectricalAnomalyDetector} calcula o escore elétrico e marca sua conf
 
 \[G_i=\mathbb{I}(q_i\ge g),\qquad g=0{,}70\ \text{na configuração padrão da plataforma},\]
 
+O indicador $q_i$ representa a qualidade de telemetria da observação $i$, expressa como fração unitária; $g$ é o limiar de qualidade; e $G_i$ indica elegibilidade para a declaração de anomalia elétrica. O indicador $D_i=\mathbb{I}(S_{elec,i}\ge\tau)$ assinala a superação do limiar elétrico $\tau$, definido pela versão do detector e da política de decisão. A condição conjunta $D_iG_i$ exige ambos os critérios. O escore numérico permanece disponível quando $G_i=0$. A qualidade deve ser interpretada conforme sua definição no estágio e na versão avaliados, sem confundir cobertura intervalar com fração de dias confiáveis. Neste contexto, *gate* significa condição de elegibilidade.
+
 em que \(q_i\) é o indicador de qualidade disponibilizado ao módulo. A condição elétrica positiva utiliza \(D_iG_i\), com \(D_i=\mathbb{I}(S_{elec,i}\ge\tau)\) e \(\tau\) definido pela versão do detector e da política de decisão. O \textbf{escore bruto continua disponível} na saída do modelo mesmo quando \(G_i=0\); o gate restringe a declaração de anomalia elétrica, sem suprimir o cálculo numérico do escore. No orquestrador hierárquico, o indicador booleano de elegibilidade para ajuste (\emph{clean-for-train}) seleciona amostras limpas e encaminha séries degradadas para quarentena, com \emph{fallback} quando há poucas observações válidas. Assim, existem controles de qualidade em \textbf{estágios distintos} do fluxo que não devem ser confundidos.
 
 O módulo de comunicação utiliza Isolation Forest e ECOD, combinando os dois escores normalizados como:
 
 \[S_{comm,i}=0{,}5z_{i,IF}^{comm}+0{,}5z_{i,ECOD}^{comm}.\]
 
+Nessa expressão, $S_{\mathrm{comm},i}$ é o escore combinado de comunicação da observação $i$; $z_{i,\mathrm{IF}}^{comm}$ e $z_{i,\mathrm{ECOD}}^{comm}$ são os escores normalizados dos detectores IF e ECOD no subespaço de comunicação. As ponderações são iguais, e o resultado é adimensional no intervalo unitário.
+
 O especialista de eventos físicos aplica saturação da contagem de alarmes \(a_i\), penalidade da inclinação temporal negativa \(b_i\) (em \(\mathrm{kWh/dia^2}\), normalizada pela escala empírica de \(5\ \mathrm{kWh/dia^2}\)) e contexto de substituição \(m_i\in\{0,1\}\):
 
 \[S_{tamper,i}=\operatorname{clip}_{[0,1]}\!\left[0{,}70\min(a_i/3,1)+0{,}30\operatorname{clip}_{[0,1]}\!\left(-\frac{b_i}{5\ \mathrm{kWh/dia^2}}\right)+0{,}15\mathbb{I}(a_i>0)m_i\right].\]
+
+Na expressão, $a_i$ é a contagem de alarmes físicos, limitada a três; $b_i$ é a inclinação temporal da energia, em kWh/dia$^2$; e $m_i\in\{0,1\}$ indica evento de troca de medidor. O escore $S_{tamper,i}$ é adimensional e limitado ao intervalo unitário. Neste texto, \textit{tamper} designa possível manipulação física do medidor; o escore não confirma a ocorrência.
 
 Os valores dos pesos e da escala de \(5\ \mathrm{kWh/dia^2}\) são heurísticos de projeto, não coeficientes estimados de uma distribuição de irregularidades confirmadas. No módulo comportamental, a redução por PCA seguida de K-Means atribui rótulos diários de arquétipo cuja sequência temporal descreve mudanças de rotina na janela, sem fornecer um escore probabilístico calibrado para soma direta às demais visões.
 
@@ -140,11 +154,13 @@ A integração multivisão constrói um \textbf{vetor de diagnóstico}:
 
 \[\mathbf e_i=(S_{comm,i},S_{elec,i},S_{tamper,i},G_i,\kappa_i,R_i),\]
 
+O \u00edndice $i$ identifica a observa\u00e7\u00e3o; $S_{comm,i}$, $S_{elec,i}$ e $S_{tamper,i}$ s\u00e3o, respectivamente, os escores dos especialistas de comunica\u00e7\u00e3o, el\u00e9trico e de eventos f\u00edsicos; $G_i$ indica elegibilidade el\u00e9trica; $\kappa_i$ \u00e9 o identificador do arqu\u00e9tipo comportamental; e $R_i$ sinaliza a regra el\u00e9trica cr\u00edtica. O vetor re\u00fane evid\u00eancias distintas, sem convert\u00ea-las em uma probabilidade ou escore global calibrado.
+
 em que \(\kappa_i\) é o identificador do cluster comportamental. Em seguida aplica uma árvore de regras com precedência explícita. Na versão inicial de triagem, a sequência de regras priorizava: (1) \(S_{tamper,i}\ge0{,}70\); (2) não confiável com \(S_{comm,i}\ge0{,}70\); (3) não confiável; (4) confiável com \(S_{elec,i}\ge0{,}70\); (5) comunicação anômala; (6) demais casos. Algumas \emph{strings} legadas usam palavras como \texttt{CONFIRMADA} ou \texttt{OPERACAO\_REGULAR}; neste trabalho, elas são tratadas como \textbf{códigos internos de roteamento}, jamais como confirmação de fraude, de ausência de irregularidade ou de conformidade regulatória.
 
 Essa árvore \textbf{não produz um escore contínuo global único} para todas as visões. Caso a carteira necessite de uma prioridade escalar posterior, deve-se especificar versão da função operacional, critérios de elegibilidade, tratamento de valores ausentes, calibração dos escores e estratégia de desempate. A definição dessa política de fila não pode ser retroativamente atribuída ao orquestrador multivisão como se já fosse parte de seu treinamento.
 
-\subsection{Terceiro nível: MoE global versus alimentador}\label{terceiro-nuxedvel-moe-global-versus-alimentador}
+\subsection{Terceiro nível: \textit{Mixture of Experts} (\textit{MoE}, mistura de especialistas), global versus alimentador}\label{terceiro-nuxedvel-moe-global-versus-alimentador}
 
 No módulo de roteamento hierárquico, a combinação entre escalas é distinta da fusão entre \(S_{comm}\) e \(S_{elec}\). O módulo ajusta um detector composto global e detectores compostos por alimentador para coortes com pelo menos 30 registros, calculando pesos de referência de acordo com o tamanho do alimentador:
 
@@ -190,6 +206,8 @@ Registros no alimentador \(n_f\)
 Aqui \(f\), \(r\) e \(g\) representam alimentador, regional/municipal e global. Havendo penetração de GD no perfil do circuito superior ao limiar configurado, a heurística amplia o peso local, respeitando limites e renormalização. Na variante histórica de treinamento, a chamada de combinação usa escores de \textbf{alimentador e global}, mas passa o escore municipal como \texttt{None}; nesse caso, o operador renormaliza apenas os pesos dos especialistas disponíveis:
 
 \[S^{MoE}_i=\frac{\sum_{m\in\mathcal A_i}w_mS_{i,m}}{\sum_{m\in\mathcal A_i}w_m},\qquad \mathcal A_i\subseteq\{f,r,g\}.\]
+
+O índice $i$ identifica a observação; $\mathcal A_i$ é o conjunto de especialistas disponíveis; $m$ percorre os especialistas global, regional e local; $S_{i,m}$ é o escore do especialista $m$; e $w_m$ é seu peso de referência. A expressão renormaliza os pesos entre os especialistas disponíveis, resultando em $S_i^{MoE}$ adimensional. \textit{Mixture of Experts} (mistura de especialistas) designa aqui um roteador hierárquico heurístico, não uma rede neural com mecanismo de roteamento treinado.
 
 Exemplo: com \(n_f\ge1000\) e apenas alimentador/global disponíveis, os pesos nominais \((0{,}70,0{,}20,0{,}10)\) tornam-se efetivamente \(0{,}875\) local e \(0{,}125\) global. O limiar de decisão pode ser obtido por quantis locais sobre registros elegíveis. Isso mostra que o componente ``Mixture of Experts'\,' atualmente implementado é um \textbf{roteador hierárquico heurístico de modelos}, não uma rede neural com \emph{gating network} treinada por gradiente no sentido clássico de \textcite{jacobs1991}. As faixas de 150 e 1.000 registros e os pesos são heurísticas para limitar a influência de coortes pequenas e favorecer referências locais em coortes maiores. A escolha não estabelece suficiência amostral universal e não foi otimizada com desfechos de campo.
 

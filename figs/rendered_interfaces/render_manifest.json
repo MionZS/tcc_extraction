@@ -1,0 +1,8 @@
+{
+  "source": "scripts/run_web_cockpit.py",
+  "data": "experiments/runs/latest_suite.json -> oot_multiview/decisions.parquet",
+  "anonymized": true,
+  "theme": "light",
+  "view": "censored UC list, investigation presets, category filters, and X-Ray action",
+  "render": "figs\\rendered_interfaces\\Cockpit_OOT_lista_UCs_render.png"
+}

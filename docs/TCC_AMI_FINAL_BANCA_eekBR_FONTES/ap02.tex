@@ -1,6 +1,8 @@
 \chapter{Demonstrações controladas complementares}\label{ap:demonstracoes}
 Os três painéis deste apêndice foram produzidos em um conjunto sintético de 1.000 observações (semente 42), com grupos geradores conhecidos. Eles complementam a leitura dos escores reais do Capítulo~\ref{demonstracao-experimental-das-tecnicas-de-ml}. No gerador desse ensaio, os atributos sintéticos foram padronizados com \texttt{RobustScaler} e os escores reescalonados pelos quantis $P_{01}$--$P_{99}$ da própria amostra, configuração didática distinta do modelo congelado da campanha OOT.
 
+No parágrafo, $P_{01}$ e $P_{99}$ denotam os percentis 1 e 99 da distribuição de escores desta amostra sintética; a reescala restringe os valores ao intervalo unitário, mas não os converte em probabilidades. A semente 42 identifica a inicialização pseudoaleatória do gerador. Os resultados deste ensaio devem ser interpretados apenas segundo esta configuração, sem transferência para a campanha OOT.
+
 \raggedbottom
 \section{Isolamento global e densidade local}
 A Figura~\ref{fig:ml-iforest-microcluster} mostra a projeção dos atributos e a distribuição de escores do Isolation Forest (200 árvores, contaminação de 0,078 no ensaio). O grupo normal possui 922 observações; os demais incluem morfologia rara, outliers locais e globais (20 observações cada) e um microagrupamento de 18. Neste cenário, a mediana normalizada do microagrupamento foi 0,500, abaixo do limiar P95 de 0,564, enquanto a dos outliers globais foi 1,000. O agrupamento compacto pode receber menor pontuação de isolamento mesmo quando suas observações são distintas da população dominante. A projeção bidimensional auxilia a visualização, mas não substitui o espaço de atributos utilizado pelo detector.

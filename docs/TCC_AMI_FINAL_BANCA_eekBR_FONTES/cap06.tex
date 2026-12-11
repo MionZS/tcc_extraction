@@ -1,4 +1,4 @@
-\chapter{Engenharia do pipeline: das fontes ao dataset analítico}\label{engenharia-do-pipeline-das-fontes-ao-dataset-analuxedtico}
+\chapter{Engenharia do processamento de dados: das fontes ao conjunto analítico}\label{engenharia-do-pipeline-das-fontes-ao-dataset-analuxedtico}
 
 \section{Requisitos, restrições e unidade de processamento}\label{requisitos-restriuxe7uxf5es-e-unidade-de-processamento}
 
@@ -11,6 +11,8 @@ O processamento é particionado prioritariamente por \textbf{dia de referência}
 \section{Inventário das fontes e seus contratos}\label{inventuxe1rio-das-fontes-e-seus-contratos}
 
 O CIS fornece situação e identidade da UC, vínculos de equipamentos, datas de instalação e retirada e atributos comerciais; GEO fornece alimentador, subestação e hierarquia espacial; MDM/ORCA fornece as observações de medição; eventos do equipamento permitem examinar alarmes. Tabelas de clima e outras informações contextuais podem enriquecer comparações, mas devem manter o carimbo temporal que comprova sua disponibilidade no momento da decisão.
+
+A seleção das fontes também foi condicionada pelos objetivos da pesquisa, pela disponibilidade dos dados e pelas permissões institucionais de acesso durante o desenvolvimento. Foram utilizados registros de telemetria AMI e informações cadastrais e topológicas disponibilizadas para as atividades na distribuidora. Não foram integradas bases meteorológicas ou outros sistemas corporativos complementares sem autorização de acesso. Essa delimitação não pressupõe que as fontes utilizadas expliquem todas as alterações observadas no consumo.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
@@ -102,17 +104,17 @@ O MDM entrega curvas que podem estar representadas como mapas ou sequências ser
 
 \[N_{\mathrm{esp}}(d,c)=\frac{1440}{\Delta t_{d,c}},\qquad C(d,c)=\frac{N_{\mathrm{obs}}(d,c)}{N_{\mathrm{esp}}(d,c)}.\]
 
-A razão é uma simplificação para um dia completo em horário local de 24 horas; duplicações, mudanças de horário e diferentes convenções de timestamp exigem política própria. A normalização separa \texttt{ami\_interval}, \texttt{ami\_instantaneous} e \texttt{ami\_registers}, preservando a semântica de cada variável e evitando agregar medidas de natureza diferente como se fossem uma série homogênea.
+Na expressão, $d$ identifica o dia e $c$ identifica o canal de medição. $\Delta t_{d,c}$ é a cadência válida do canal, em minutos; $N_{\mathrm{esp}}(d,c)$ é o número esperado de observações em um dia completo de 1.440 minutos; e $N_{\mathrm{obs}}(d,c)$ é o número de observações válidas encontradas. A cobertura $C(d,c)$ é adimensional. A razão pressupõe um dia completo em horário local e cadência constante; duplicações, mudanças de horário e diferentes convenções de carimbo temporal exigem tratamento próprio. A normalização separa \texttt{ami\_interval}, \texttt{ami\_instantaneous} e \texttt{ami\_registers}, preservando a semântica de cada variável e evitando agregar medidas de natureza diferente como se fossem uma série homogênea.
 
 Um exemplo ilustra o problema: se uma curva intervalar registra 80 pontos válidos de uma grade de 96, a cobertura é \(80/96=0{,}8333\). Oito registros de energia nula continuam sendo \textbf{oito observações válidas}, não oito faltantes. Se a consulta retorna zero pontos, a causa ainda é indeterminada: pode decorrer de retenção, indisponibilidade da fonte, filtro incorreto ou ausência de comunicação. A classificação dessa falta pertence ao especialista de qualidade e aos metadados da extração.
 
-\section{Construção e separação dos datasets de aprendizado}\label{construuxe7uxe3o-e-separauxe7uxe3o-dos-datasets-de-aprendizado}
+\section{Construção e separação dos conjuntos de dados de aprendizado}\label{construuxe7uxe3o-e-separauxe7uxe3o-dos-datasets-de-aprendizado}
 
 Depois da normalização, o pipeline calcula descritores diários e agregações por janelas históricas. O contrato recomendado é uma linha por UC e instante de corte \(t_c\). Seu conjunto de entrada contém apenas observações anteriores ou disponíveis em \(t_c\):
 
 \[\mathbf{x}_{u,t_c}=f\big(\mathcal H_u[t_c-W,t_c],\mathcal C_u(t_c)\big),\]
 
-em que \(\mathcal H_u\) representa histórico de medição com vínculo válido, \(\mathcal C_u\) o contexto disponível à época e \(W\) a janela de observação. Colunas \texttt{x\_\_} entram no estimador; \texttt{id\_\_} identifica unidade e observação; \texttt{meta\_\_} fornece contexto, roteamento e rastreabilidade; \texttt{y\_\_} armazena rótulos externos quando existentes.
+em que $u$ identifica a unidade consumidora, $t_c$ é a data de corte, $\mathbf{x}_{u,t_c}$ é o vetor de atributos calculado para essa unidade no corte e $f$ é a transformação que constrói esse vetor. O histórico $\mathcal H_u[t_c-W,t_c]$ contém medições vinculadas validamente no intervalo observado; $W$ é a janela histórica; e $\mathcal C_u(t_c)$ reúne apenas o contexto disponível até o corte. Colunas \texttt{x\_\_} entram no estimador; \texttt{id\_\_} identifica unidade e observação; \texttt{meta\_\_} fornece contexto, roteamento e rastreabilidade; \texttt{y\_\_} armazena rótulos externos quando existentes.
 
 O mesmo consumidor pode aparecer em cortes sucessivos, de modo que a divisão aleatória de linhas criaria exemplos altamente correlacionados em treino e teste. O experimento deve considerar \textbf{separação temporal}, impedir sobreposição indevida entre janelas e, quando necessário, medir generalização em UCs não vistas. Imputadores, escalonadores, PCA, clusterizadores, escores de referência e limiares precisam ser ajustados no conjunto de treinamento e aplicados posteriormente sem recalcular parâmetros a partir dos dados de avaliação.
 

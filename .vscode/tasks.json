@@ -321,6 +321,19 @@
 				"panel": "shared"
 			},
 			"problemMatcher": []
+		},
+		{
+			"label": "cockpit: render interface real anonymizada",
+			"type": "shell",
+			"command": "uv --system-certs run python scripts/render_cockpit_ui.py",
+			"group": {
+				"kind": "build"
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			},
+			"problemMatcher": []
 		}
 	],
 	"inputs": [

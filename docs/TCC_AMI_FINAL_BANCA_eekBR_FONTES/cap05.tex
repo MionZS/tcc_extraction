@@ -8,9 +8,9 @@ A série da UC deve, portanto, ser reconstruída a partir do histórico de insta
 
 \[X_u(t)=\sum_k \mathbf{1}[t\in I_{u,k}]Y_k(t),\]
 
-onde \(Y_k(t)\) é a série do medidor \(k\) e \(I_{u,k}\) é seu intervalo de vigência na UC \(u\).
+O índice $u$ identifica a unidade consumidora, $k$ identifica o medidor físico e $t$ representa o instante de referência. O conjunto $I_{u,k}$ delimita a vigência temporal do vínculo entre a UC $u$ e o medidor $k$. A função indicadora $\mathbf{1}[t\in I_{u,k}]$ vale 1 quando $t$ pertence a essa vigência e 0 em caso contrário. A série $Y_k(t)$ contém a grandeza medida pelo equipamento $k$, e $X_u(t)$ representa a série reconstruída para a UC, na mesma unidade da grandeza de origem.
 
-A expressão representa a composição de grandezas aditivas em intervalos de vigência não sobrepostos. Para grandezas instantâneas, como tensão e corrente, devem ser resolvidos os conflitos de atribuição antes de formar a série, sem somar indiscriminadamente leituras de equipamentos distintos. No dia de troca, a solução precisa admitir a coexistência de dois equipamentos durante partes distintas do dia. Registradores acumulados devem ser diferenciados por medidor antes da fusão em nível de UC.
+A expressão seleciona medições vinculadas à instalação; não preenche lacunas por zeros. A ausência de observações válidas deve permanecer distinta de uma medição nula. A soma aplica-se a grandezas aditivas em intervalos de vigência não sobrepostos. Para grandezas instantâneas, como tensão e corrente, devem ser resolvidos os conflitos de atribuição antes de formar a série, sem somar indiscriminadamente leituras de equipamentos distintos. No dia de troca, a solução precisa admitir a coexistência de dois equipamentos durante partes distintas do dia. Registradores acumulados devem ser diferenciados por medidor antes da fusão em nível de UC.
 
 \section{Camadas semânticas}\label{camadas-semuxe2nticas}
 
@@ -33,7 +33,7 @@ A arquitetura de dados é organizada em entidades com granularidades explícitas
   \texttt{alarm\_events}: alarmes e eventos assíncronos.
 \end{itemize}
 
-O dataset de modelagem utiliza o grão conceitual
+O conjunto de dados para modelagem utiliza o grão conceitual
 
 \[UC \times cutoff\_date.\]
 
@@ -50,7 +50,7 @@ Cada linha representa o estado conhecido de uma UC até uma data de corte. As co
   \texttt{y\_\_*}: alvos, quando existirem e forem validados.
 \end{itemize}
 
-Essa convenção reduz a chance de inclusão acidental de identificadores, metadados futuros ou targets dentro do vetor de treinamento.
+Essa convenção reduz a chance de inclusão acidental de identificadores, metadados futuros ou variáveis-alvo dentro do vetor de treinamento. A expressão $UC \times cutoff\_date$ indica o grão lógico do conjunto de dados: uma linha por unidade consumidora e data de corte.
 
 \section{Temporalidade e vazamento temporal}\label{temporalidade-e-vazamento temporal}
 
@@ -94,9 +94,9 @@ A extração pode ser acionada em quatro granularidades operacionais:
 
 No acesso ao Oracle, os identificadores são divididos em lotes e as conexões dos \emph{workers} são reutilizadas. Essa estratégia evita tanto consultas monolíticas que pressionam memória do banco quanto o custo de criar uma nova sessão a cada lote. O acompanhamento é apresentado em tempo real pela TUI por uma fila geral e barras individuais de \emph{workers}.
 
-\section{Polars, execução lazy e persistência por sinking}\label{polars-execuuxe7uxe3o-lazy-e-persistuxeancia-por-sinking}
+\section{Polars, execução adiada e persistência por escrita direta}\label{polars-execuuxe7uxe3o-lazy-e-persistuxeancia-por-sinking}
 
-O volume de telemetria torna inadequado depender de concatenações sucessivas de DataFrames Python materializados integralmente em RAM. O pipeline utiliza Polars para privilegiar operações colunares e um plano de transformação \emph{lazy}. Sempre que a transformação permite, o resultado é materializado diretamente em disco por mecanismos de \emph{sinking}, como \texttt{sink\_parquet()} e \texttt{sink\_csv()}.
+O volume de telemetria torna inadequado depender de concatenações sucessivas de DataFrames Python materializados integralmente em RAM. A sequência de processamento utiliza Polars para privilegiar operações colunares e um plano de transformação \textit{lazy} (execução adiada até que os resultados sejam solicitados). Sempre que a transformação permite, o resultado é gravado diretamente em disco; esse mecanismo de \textit{sinking} (escrita direta dos resultados em armazenamento persistente) aparece em funções como \texttt{sink\_parquet()} e \texttt{sink\_csv()}.
 
 Com a gravação direta por partição diária, cada dia consolidado em disco torna-se imediatamente reutilizável caso a campanha seja interrompida por queda de rede, pausa manual ou reinício da máquina, dispensando a acumulação de todo o histórico em memória antes de persistir o resultado.
 

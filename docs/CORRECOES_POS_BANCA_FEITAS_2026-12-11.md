@@ -1,0 +1,81 @@
+# Correções pós-banca já aplicadas
+
+Registro das alterações feitas diretamente nas fontes LaTeX locais em 11/12/2026. Use este arquivo como instrução de continuidade para o agente local. As correções abaixo não substituem a conferência integral do manuscrito nem a validação contra a implementação.
+
+## Convenção de idioma e terminologia
+
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/00-dados.tex`
+  - Resumo em português ajustado para apresentar AMI em itálico, expandir a sigla e fornecer tradução na primeira ocorrência.
+  - Termos recorrentes substituídos ou explicados em português, incluindo *Machine Learning*, *data lake*, *Top-K*, índice de Jaccard e escore F1.
+  - Abstract em inglês ajustado para expandir AMI na primeira ocorrência e explicar F1; sem itálico generalizado no texto inglês.
+  - Valores e resultados numéricos existentes foram preservados.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/00-siglas.tex`
+  - Expansões de siglas estrangeiras formatadas em itálico e acompanhadas de tradução/explicação em português.
+  - Expansões de IF, CPD e ECOD ajustadas.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap01.tex`
+  - Primeira ocorrência de AMI expandida e traduzida.
+  - *ranking*, *baseline*, *data lake*, *software* e outros termos revisados conforme a convenção definida.
+  - TUI apresentada como interface de usuário em terminal.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap02.tex`
+  - *dataset* substituído por “conjunto de dados”.
+  - *pipeline* substituído por “sequência de processamento” no trecho revisado.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap03.tex`
+  - Primeiras ocorrências revisadas para MAD, CPD, IF, LOF, PCA, K-Means e DTW, com expansão/tradução em português quando aplicável.
+  - *outlier*, *feature*, *clustering*, *baseline* e *data lake* revistos nos trechos alterados.
+  - Referência a CPD no título de subseção expandida.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap04.tex`
+  - *baseline* explicado como referência comparativa.
+  - *pipeline* traduzido no trecho revisado.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap06.tex`
+  - Título e seção ajustados para “engenharia do processamento de dados” e “conjuntos de dados de aprendizado”.
+  - *feature* substituído por “atributo” no trecho revisado.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap08.tex`
+  - Título “Change Point Engine” substituído por “Motor de detecção de pontos de mudança”.
+  - Primeira apresentação de *Mixture of Experts* revisada com sigla MoE e tradução.
+  - *tamper* explicado como possível manipulação física, sem tratar o escore como confirmação de ocorrência.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap12.tex`
+  - TUI expandida como *Terminal User Interface* e traduzida como interface de usuário em terminal.
+
+## Variáveis e equações
+
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap03.tex`
+  - Após as expressões de mediana e MAD, definidos índice do dia, conjunto de dias válidos, energia diária, mediana e MAD.
+  - Explicitado que MAD não é, por si só, desvio-padrão.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap05.tex`
+  - Na reconstrução temporal, definidos índices de unidade, medidor e tempo; intervalo de vigência; função indicadora; séries de origem e reconstruída.
+  - Explicitado que lacuna não equivale a consumo zero e que a fórmula não preenche lacunas.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap06.tex`
+  - Na cobertura temporal, definidos intervalo de amostragem, quantidade esperada e observada de registros e cobertura adimensional.
+  - Definidos índices e componentes do vetor de atributos.
+  - Acrescentada limitação de fontes: dados meteorológicos e outros sistemas não foram integrados sem acesso autorizado; as fontes não explicam necessariamente toda alteração de consumo.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap08.tex`
+  - Acrescentadas definições para proporção de dias atípicos e diferença entre janelas.
+  - Definidos índices e operações da normalização por quantis, consenso de detectores, elegibilidade, escore de comunicação, escore de eventos físicos e combinação hierárquica.
+  - Explicado que os escores não são probabilidades calibradas e que o controle de elegibilidade não apaga o escore calculado.
+  - Definidos os componentes do vetor multivisão: escores dos especialistas, indicador de elegibilidade, arquétipo comportamental e regra elétrica crítica.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap14.tex`
+  - Definidas variáveis das expressões de rendimento, ganho relativo, intervalo temporal e valor monetário esperado.
+  - Registradas unidades e ressalvas de interpretação dos cenários.
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap15.tex`
+  - Reforçado que escore indica desvio, não causa.
+  - Incluídas limitações e propostas futuras envolvendo clima, faturamento, interrupções e resultados de inspeção.
+
+## Apêndice de experimentos sintéticos
+
+- `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/ap02.tex`
+  - Acrescentada explicação de que $P_{01}$ e $P_{99}$ são percentis da amostra sintética, que a reescala não transforma os valores em probabilidades e que a semente identifica a inicialização pseudoaleatória.
+  - Os valores e as figuras do ensaio existente não foram alterados.
+
+## Pendências para o agente local
+
+1. Conferir todas as primeiras ocorrências de siglas e termos estrangeiros no manuscrito completo, incluindo títulos, legendas, tabelas, resumo, abstract e listas.
+2. Comparar cada equação e definição de variável com a implementação efetivamente usada; este registro cobre somente trechos revisados.
+3. Localizar a execução oficial e os dados-fonte dos gráficos apontados pela banca. Os painéis locais usam `controlled_benchmark_v1_seed42`; seus resultados não devem ser substituídos manualmente por valores de outra execução.
+4. Corrigir/regenerar os painéis de IF, LOF e comparação global/local a partir da execução correta, incluindo escalas, orientação dos escores, tamanhos de coorte, percentis e sentido dos postos.
+5. Conferir se figuras de séries temporais distinguem lacunas de medições nulas; não inserir zero nem interpolar sem verificar o processamento.
+6. Verificar referências cruzadas, bibliografia, paginação, listas e consistência entre texto, tabelas e figuras.
+7. Compilar o projeto LaTeX e corrigir erros/avisos relevantes.
+
+## Limitação de validação desta revisão
+
+A compilação pelo editor integrado falhou com erro genérico ao abrir o projeto. Portanto, nenhuma compilação bem-sucedida foi confirmada. Os gráficos citados acima também permanecem sem regeneração porque o fonte local disponível corresponde a uma execução diferente da descrita nos comentários da banca.

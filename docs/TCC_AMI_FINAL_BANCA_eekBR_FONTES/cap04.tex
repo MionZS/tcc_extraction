@@ -1,6 +1,6 @@
 \chapter{Evolução metodológica e comparação com a abordagem original}\label{evoluuxe7uxe3o-metodoluxf3gica-e-comparauxe7uxe3o-com-a-abordagem-original}
 
-\section{Abordagem original como baseline}\label{abordagem-original-como-baseline}
+\section{Abordagem original como \textit{baseline}}\label{abordagem-original-como-baseline}
 
 A metodologia original pode ser resumida em quatro etapas:
 
@@ -16,7 +16,7 @@ A metodologia original pode ser resumida em quatro etapas:
   ordenação das UCs pela raridade multivariada.
 \end{enumerate}
 
-Essa abordagem fornece a linha de base (\emph{baseline}) reproduzível do estudo ao pontuar todas as UCs conjuntamente em um único espaço de atributos agregados.
+Essa abordagem fornece a linha de base (\textit{baseline}, configuração usada como referência) reproduzível do estudo ao pontuar todas as UCs conjuntamente em um único espaço de atributos agregados.
 
 \section{Motivos para o refinamento}\label{motivos-para-o-refinamento}
 
@@ -38,7 +38,7 @@ O refinamento surgiu à medida que a aplicação passou a operar sobre dados rea
   \textbf{certas regras são físicas ou regulatórias}, e não precisam ser reaprendidas por um detector estatístico.
 \end{enumerate}
 
-Nenhum desses pontos invalida o baseline original. Eles identificam variáveis de confusão e novas fontes de informação que podem ser adicionadas progressivamente.
+Nenhum desses pontos invalida o \textit{baseline} original. Eles identificam variáveis de confusão e novas fontes de informação que podem ser adicionadas progressivamente.
 
 \section{Arquitetura refinada}\label{arquitetura-refinada}
 
@@ -102,7 +102,7 @@ A mudança de elegibilidade, o número de candidatos e a rotatividade no Top-K s
 
 \section{Delimitação experimental}\label{delimitacao-experimental}
 
-O objeto observado é a população de unidades consumidoras definida para a área de estudo, com séries históricas reconstruídas a partir dos medidores instalados em cada intervalo. O trabalho \textbf{executou o pipeline e avaliações retrospectivas sobre dados AMI reais}. A comparação entre detectores utilizou os escores individuais registrados para cada UC no corte OOT.
+O objeto observado é a população de unidades consumidoras definida para a área de estudo, com séries históricas reconstruídas a partir dos medidores instalados em cada intervalo. O trabalho \textbf{executou o processamento de dados e avaliações retrospectivas sobre dados AMI reais}. A comparação entre detectores utilizou os escores individuais registrados para cada UC no corte OOT.
 
 O resultado observável termina na geração, análise e visualização de escores, hipóteses diagnósticas e listas de candidatos. Nenhuma UC foi vistoriada em decorrência do estudo e não foram recebidos resultados de ordens de serviço (OS) ou termos de ocorrência e inspeção (TOI). Desse modo, não são estimadas precisão de identificação de fraude, taxa de confirmação, energia recuperada ou retorno econômico realizado. O cenário operacional apresentado adiante é uma aplicação projetada desses resultados computacionais.
 

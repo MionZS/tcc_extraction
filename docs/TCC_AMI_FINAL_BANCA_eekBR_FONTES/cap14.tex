@@ -39,11 +39,15 @@ Se os primeiros k casos inspecionados tiverem desfecho conclusivo, y indica conf
 \begin{equation}\label{yield}
 \mathrm{Yield}@k=\frac{1}{k}\sum_{j=1}^{k}y_{(j)},\qquad \mathrm{Lift}@k=\frac{\mathrm{Yield}_{\mathrm{modelo}}@k}{\mathrm{Yield}_{\mathrm{base}}@k}
 \end{equation}
+
+Na expressão, $k$ é a profundidade avaliada da lista ordenada, $j$ indexa os casos nessa lista e $y_{(j)}\in\{0,1\}$ indica confirmação independente do caso na posição $j$. O rendimento em $k$ casos é a fração de confirmações entre os casos conclusivos considerados; o ganho relativo compara esse valor ao da política de referência. Casos pendentes, inconclusivos ou não executados devem ser contabilizados separadamente, e a comparação exige rendimento de referência positivo.
 Para uma UC i presente nas duas políticas com datas comparáveis, a Equação \eqref{tempo} define a antecedência. O valor positivo corresponde à decisão antecipada pelo modelo. Um desfecho ainda não observado até o fim do horizonte é censurado. A hipótese original de aumento de cinco pontos percentuais no rendimento ($\Delta Y = 0{,}05$) constitui meta de projeto sujeita à pactuação em piloto e depende do denominador adotado: se medido sobre a política mensal completa ($K = 2.000$), corresponde a $\Delta N = K\,\Delta Y = 100$ vistorias positivas adicionais; se medido exclusivamente sobre as $K_{\mathrm{novo},n} \le 0{,}40 K = 800$ vagas reservadas ao modelo, corresponde, com todas as 800 vagas ocupadas, a 40 vistorias positivas adicionais.
 
 \begin{equation}\label{tempo}
 \Delta t_i=t_{\mathrm{base},i}-t_{\mathrm{modelo},i}
 \end{equation}
+
+O índice $i$ identifica uma UC presente nas duas políticas; $t_{\mathrm{base},i}$ e $t_{\mathrm{modelo},i}$ são, respectivamente, as datas de decisão da política convencional e do modelo. A diferença $\Delta t_i$ é expressa na unidade temporal comum adotada no estudo; valor positivo indica antecipação pelo modelo.
 
 Para estimar o efeito da política, propõe-se sortear blocos comparáveis de circuito e período entre priorização convencional e priorização pelo modelo, com a mesma capacidade por bloco. As listas seriam congeladas antes do sorteio e as UCs deduplicadas entre os braços. Uma parcela pré-especificada das vagas seria sorteada fora do topo, por faixa de escore, com registro da probabilidade de inclusão. Essa amostra permite estimar o rendimento fora do topo por ponderação pelo inverso da probabilidade de inspeção. O contraste principal compara os rendimentos dos braços com critério de confirmação e prazo comuns. A duração do piloto depende do rendimento de base, da correlação dentro dos circuitos e da precisão desejada para detectar cinco pontos percentuais.
 
@@ -52,6 +56,8 @@ O valor esperado de uma inspeção depende da probabilidade de confirmação p, 
 \begin{equation}\label{valor}
 \mathrm{EMV}_i=p_i\theta_iV_i-C_i,\qquad \Delta\mathrm{EMV}_{i\leftarrow j}=\mathrm{EMV}_i-\mathrm{EMV}^{\mathrm{base}}_j
 \end{equation}
+
+O índice $i$ representa a indicação do modelo e $j$ a inspeção convencional substituída. $p_i$ é a probabilidade hipotética de confirmação; $\theta_i$ é a fração realizável do valor; $V_i$ é o valor potencial; e $C_i$ é o custo da inspeção. $\mathrm{EMV}_i$ e $\Delta\mathrm{EMV}_{i\leftarrow j}$ são expressos em moeda. Esses parâmetros são hipóteses de cenário até que sejam estimados com custos e desfechos observados.
 
 \section{Protocolo de verificação e governança}
 Uma avaliação prospectiva registraria população elegível, lista ordenada, posição, versão dos parâmetros, regra acionada e vínculo com a lista convencional antes da decisão. A revisão técnica documentaria encaminhamento ou abstenção, motivo e data. A apuração posterior classificaria desfechos conclusivos positivos, negativos, inconclusivos e não executados, preservando o acesso restrito ao vínculo com a UC.
