@@ -65,6 +65,8 @@ Registro das alterações feitas diretamente nas fontes LaTeX locais em 11/12/20
 - `docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/ap02.tex`
   - Acrescentada explicação de que $P_{01}$ e $P_{99}$ são percentis da amostra sintética, que a reescala não transforma os valores em probabilidades e que a semente identifica a inicialização pseudoaleatória.
   - Os valores e as figuras do ensaio existente não foram alterados.
+  - Preservar na Figura 29 do PDF defendido: mediana IF = 0,500 e P95 = 0,564. Gráfico e texto concordam.
+  - Os valores 0,995/0,998 vieram da revisão pré-banca de 24/11 e correspondem a outra execução; não substituem os resultados da Figura 29.
 
 ## Pendências para o agente local
 
@@ -76,6 +78,15 @@ Registro das alterações feitas diretamente nas fontes LaTeX locais em 11/12/20
 6. Verificar referências cruzadas, bibliografia, paginação, listas e consistência entre texto, tabelas e figuras.
 7. Compilar o projeto LaTeX e corrigir erros/avisos relevantes.
 
+## Instrução prioritária ao agente local
+
+Esta instrução prevalece sobre qualquer pendência anterior que sugira regenerar os painéis do Isolation Forest, LOF ou comparação contextual sem distinguir execuções:
+
+- Os valores 0,995/0,998 são da revisão pré-banca de 24/11 e pertencem a outra execução.
+- Na Figura 29 do PDF defendido (página 101 do arquivo), o gráfico e o texto concordam: mediana do Isolation Forest = 0,500 e P95 = 0,564. Preservar esses resultados.
+- Só considerar mudança nesses valores se a execução alternativa puder ser reproduzida e Leandro confirmar que essa é a alteração solicitada. Não reexecutar análises já fechadas apenas para reconciliar versões.
+- Para trechos sem leitura, destacar as lacunas visualmente, sem interpolação, preenchimento com zero ou alteração dos resultados do apêndice. Lacuna não representa consumo nulo.
+
 ## Limitação de validação desta revisão
 
-A compilação pelo editor integrado falhou com erro genérico ao abrir o projeto. Portanto, nenhuma compilação bem-sucedida foi confirmada. Os gráficos citados acima também permanecem sem regeneração porque o fonte local disponível corresponde a uma execução diferente da descrita nos comentários da banca.
+A compilação pelo editor integrado falhou com erro genérico ao abrir o projeto. Portanto, nenhuma compilação bem-sucedida foi confirmada. Os resultados da Figura 29 devem ser preservados conforme a instrução prioritária acima.
