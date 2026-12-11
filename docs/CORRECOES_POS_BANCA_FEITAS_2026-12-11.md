@@ -87,6 +87,16 @@ Esta instrução prevalece sobre qualquer pendência anterior que sugira regener
 - Só considerar mudança nesses valores se a execução alternativa puder ser reproduzida e Leandro confirmar que essa é a alteração solicitada. Não reexecutar análises já fechadas apenas para reconciliar versões.
 - Para trechos sem leitura, destacar as lacunas visualmente, sem interpolação, preenchimento com zero ou alteração dos resultados do apêndice. Lacuna não representa consumo nulo.
 
+## Redesign da Figura 24 e gráficos temporais semelhantes
+
+A Figura 24 é o exemplo indicado pelo autor: série diária da UC 908***00, de 02/08 a 19/11/2026, com energia ativa direta/reversa e cobertura. Localizar a figura no capítulo de estudos de caso (`docs/TCC_AMI_FINAL_BANCA_eekBR_FONTES/cap13.tex`) e redesenhá-la junto aos demais gráficos temporais visualmente descontínuos ou fragmentados.
+
+- Melhorar a leitura visual da série e dos intervalos sem observação; a legenda textual, sozinha, não substitui a correção gráfica.
+- Preservar os dados observados e os resultados já aprovados. Não interpolar, não preencher lacunas com zero e não reexecutar análises fechadas.
+- Tornar as lacunas fáceis de identificar no eixo temporal e coerentes com o painel de cobertura. Valores ausentes não devem parecer consumo nulo.
+- Escolher representação que evite traços fragmentados e confusos sem sugerir medições inexistentes. Não conectar através de lacunas como se fossem observações contínuas.
+- Aplicar o mesmo critério às outras figuras temporais equivalentes, incluindo séries de energia e cobertura.
+
 ## Limitação de validação desta revisão
 
-A compilação pelo editor integrado falhou com erro genérico ao abrir o projeto. Portanto, nenhuma compilação bem-sucedida foi confirmada. Os resultados da Figura 29 devem ser preservados conforme a instrução prioritária acima.
+A compilação pelo editor integrado falhou com erro genérico ao abrir o projeto. Portanto, nenhuma compilação bem-sucedida foi confirmada. As figuras temporais mencionadas acima ainda precisam do redesign no projeto local.
